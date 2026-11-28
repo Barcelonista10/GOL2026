@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050507">
   <title>Vea Diferente</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,23 +27,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ========== FONDO CON LUZ AMBIENTE ========== */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: -20%;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(40% 35% at 20% 15%, rgba(56, 189, 248, 0.14), transparent 70%),
-        radial-gradient(35% 30% at 85% 70%, rgba(99, 102, 241, 0.12), transparent 70%);
-      animation: ambientDrift 18s ease-in-out infinite alternate;
-    }
-    @keyframes ambientDrift {
-      from { transform: translate3d(0, 0, 0) scale(1); }
-      to   { transform: translate3d(-4%, 5%, 0) scale(1.12); }
-    }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -53,61 +37,17 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* ========== TARJETAS DE CANAL ========== */
     .channel-box {
       background: linear-gradient(145deg, #12151E 0%, #0A0C10 100%);
       border: 1px solid rgba(255, 255, 255, 0.06);
-      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                  border-color 0.25s, box-shadow 0.25s;
-      position: relative;
-      overflow: hidden;
-    }
-    .channel-box::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.10) 50%, transparent 65%);
-      transform: translateX(-120%);
-      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .channel-box:hover {
       transform: translateY(-4px);
       border-color: rgba(56, 189, 248, 0.45);
       box-shadow: 0 12px 30px -10px rgba(56, 189, 248, 0.35);
     }
-    .channel-box:hover::after {
-      transform: translateX(120%);
-      transition: transform 0.7s ease;
-    }
-    .channel-box i, .channel-box .icon-pop {
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .channel-box:hover i, .channel-box:hover .icon-pop {
-      transform: scale(1.18) rotate(-6deg);
-    }
 
-    /* ========== EFECTO PRESIÓN Y ONDA EN BOTONES ========== */
-    button, .channel-box, .fx {
-      transition-property: scale, transform, background-color, color, border-color, box-shadow, opacity;
-      transition-duration: 0.2s;
-      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    button:active, .channel-box:active, .fx:active {
-      scale: 0.94;
-    }
-    .ripple-wave {
-      position: absolute;
-      border-radius: 9999px;
-      background: rgba(56, 189, 248, 0.38);
-      transform: scale(0);
-      animation: ripple 0.6s ease-out forwards;
-      pointer-events: none;
-    }
-    @keyframes ripple {
-      to { transform: scale(1); opacity: 0; }
-    }
-
-    /* ========== ANIMACIONES BASE ========== */
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.4); opacity: 0.4; }
@@ -116,140 +56,150 @@
       animation: pulseDot 1.4s infinite ease-in-out;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* ================= ESTILO Y EFECTOS ================= */
+    :root { --sky: #38bdf8; --blue: #2563eb; }
+
+    /* Fondo ambiental con luces suaves en movimiento */
+    body::before {
+      content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(40% 30% at 20% 15%, rgba(56,189,248,.18), transparent 70%),
+        radial-gradient(35% 28% at 85% 40%, rgba(99,102,241,.16), transparent 70%),
+        radial-gradient(40% 30% at 30% 90%, rgba(244,63,94,.10), transparent 70%);
+      animation: ambient 18s ease-in-out infinite alternate;
     }
-    .reveal {
-      animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(min(var(--i, 0), 10) * 60ms);
+    @keyframes ambient {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to   { transform: translate3d(3%, 2%, 0) scale(1.08); }
     }
 
-    /* Cambio de pestaña */
-    #tab-inicio:not(.hidden), #tab-canales:not(.hidden) {
-      animation: fadeUp 0.35s ease-out both;
+    /* Título con brillo y barra luminosa */
+    header h1 {
+      color: transparent !important;
+      background: linear-gradient(90deg, #fff 0%, #7dd3fc 45%, #fff 90%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      animation: shine 5s linear infinite;
+    }
+    @keyframes shine { to { background-position: -200% center; } }
+    header .w-2\.5 { animation: barGlow 2.4s ease-in-out infinite; }
+    @keyframes barGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(56,189,248,0); }
+      50% { box-shadow: 0 0 14px rgba(56,189,248,.75); }
     }
 
-    /* Buscador y aviso */
-    @keyframes overlayIn {
-      from { opacity: 0; backdrop-filter: blur(0); }
-      to   { opacity: 1; }
+    /* Entrada escalonada de secciones, tarjetas y canales */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.98); }
+      to   { opacity: 1; transform: none; }
     }
-    #search-overlay:not(.hidden) { animation: overlayIn 0.25s ease-out both; }
-    #search-overlay:not(.hidden) .max-w-lg { animation: fadeUp 0.35s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #tab-inicio > *, #tab-canales > *, #matches-container > *,
+    #all-channels-grid > *, #search-results > * {
+      animation: riseIn .55s cubic-bezier(.22, 1, .36, 1) backwards;
+    }
+    #tab-inicio > *:nth-child(1), #tab-canales > *:nth-child(1), #matches-container > *:nth-child(1), #all-channels-grid > *:nth-child(1), #search-results > *:nth-child(1) { animation-delay: 55ms; }
+    #tab-inicio > *:nth-child(2), #tab-canales > *:nth-child(2), #matches-container > *:nth-child(2), #all-channels-grid > *:nth-child(2), #search-results > *:nth-child(2) { animation-delay: 110ms; }
+    #tab-inicio > *:nth-child(3), #tab-canales > *:nth-child(3), #matches-container > *:nth-child(3), #all-channels-grid > *:nth-child(3), #search-results > *:nth-child(3) { animation-delay: 165ms; }
+    #tab-inicio > *:nth-child(4), #tab-canales > *:nth-child(4), #matches-container > *:nth-child(4), #all-channels-grid > *:nth-child(4), #search-results > *:nth-child(4) { animation-delay: 220ms; }
+    #tab-inicio > *:nth-child(5), #tab-canales > *:nth-child(5), #matches-container > *:nth-child(5), #all-channels-grid > *:nth-child(5), #search-results > *:nth-child(5) { animation-delay: 275ms; }
+    #tab-inicio > *:nth-child(6), #tab-canales > *:nth-child(6), #matches-container > *:nth-child(6), #all-channels-grid > *:nth-child(6), #search-results > *:nth-child(6) { animation-delay: 330ms; }
+    #tab-inicio > *:nth-child(7), #tab-canales > *:nth-child(7), #matches-container > *:nth-child(7), #all-channels-grid > *:nth-child(7), #search-results > *:nth-child(7) { animation-delay: 385ms; }
+    #tab-inicio > *:nth-child(8), #tab-canales > *:nth-child(8), #matches-container > *:nth-child(8), #all-channels-grid > *:nth-child(8), #search-results > *:nth-child(8) { animation-delay: 440ms; }
+    #tab-inicio > *:nth-child(9), #tab-canales > *:nth-child(9), #matches-container > *:nth-child(9), #all-channels-grid > *:nth-child(9), #search-results > *:nth-child(9) { animation-delay: 495ms; }
+    #tab-inicio > *:nth-child(10), #tab-canales > *:nth-child(10), #matches-container > *:nth-child(10), #all-channels-grid > *:nth-child(10), #search-results > *:nth-child(10) { animation-delay: 550ms; }
+    #tab-inicio > *:nth-child(11), #tab-canales > *:nth-child(11), #matches-container > *:nth-child(11), #all-channels-grid > *:nth-child(11), #search-results > *:nth-child(11) { animation-delay: 605ms; }
+    #tab-inicio > *:nth-child(12), #tab-canales > *:nth-child(12), #matches-container > *:nth-child(12), #all-channels-grid > *:nth-child(12), #search-results > *:nth-child(12) { animation-delay: 660ms; }
 
-    @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, -16px) scale(0.9); }
-      to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    /* Carrusel: zoom lento y botón play con pulso */
+    @keyframes kenburns {
+      from { transform: scale(1.02); }
+      to   { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
     }
-    #toast-msg:not(.hidden) { animation: toastIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    #hero-carousel-track img { animation: kenburns 10s ease-in-out infinite alternate; }
+    @keyframes ring {
+      0%   { box-shadow: 0 0 0 0 rgba(56,189,248,.55); }
+      70%, 100% { box-shadow: 0 0 0 14px rgba(56,189,248,0); }
+    }
+    #hero-carousel-track a > div:last-child > span:last-child { animation: ring 2.2s ease-out infinite; }
+    .hero-dot.bg-sky-400 { box-shadow: 0 0 10px rgba(56,189,248,.8); }
 
-    /* Submenú de señales */
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* Canales: brillo que cruza y rebote al tocar */
+    .channel-box { position: relative; overflow: hidden; }
+    .channel-box::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.09) 50%, transparent 65%);
+      transform: translateX(-120%); transition: transform .7s ease;
     }
-    .submenu:not(.hidden) { animation: slideDown 0.25s ease-out both; }
-    .submenu:not(.hidden) .signal-item {
-      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--s, 0) * 50ms);
-    }
+    .channel-box:hover::after, .channel-box:active::after { transform: translateX(120%); }
+    .channel-box:active { transform: scale(.94); }
+    .channel-box i, .channel-box .grid { transition: transform .3s; }
+    .channel-box:active i { transform: scale(1.2) rotate(-6deg); }
 
-    /* Tarjetas de partido */
-    .match-card {
-      transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+    /* Tarjetas de partidos: barra lateral y resplandor */
+    #matches-container > div { position: relative; transition: border-color .25s, box-shadow .25s; }
+    #matches-container > div::before {
+      content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: 3px;
+      border-radius: 0 4px 4px 0; opacity: 0; transition: opacity .25s;
+      background: linear-gradient(180deg, var(--sky), var(--blue));
     }
-    .match-card:hover {
-      border-color: rgba(56, 189, 248, 0.3);
-      box-shadow: 0 10px 28px -14px rgba(56, 189, 248, 0.45);
+    #matches-container > div:hover, #matches-container > div:focus-within {
+      border-color: rgba(56,189,248,.35);
+      box-shadow: 0 10px 30px -14px rgba(56,189,248,.4);
     }
-    .signal-item { position: relative; overflow: hidden; }
-    .signal-item:hover { translate: 4px 0; }
+    #matches-container > div:hover::before { opacity: 1; }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translate3d(0, -6px, 0); }
+      to   { opacity: 1; transform: none; }
+    }
+    [id^="submenu-match-"]:not(.hidden) { animation: dropIn .3s ease; }
 
-    /* ========== CARRUSEL ========== */
-    @keyframes kenBurns {
-      from { scale: 1; }
-      to   { scale: 1.1; }
-    }
-    .hero-slide.active img {
-      animation: kenBurns 6s ease-out both;
-    }
-    #hero-progress {
-      position: absolute;
-      left: 0; bottom: 0;
-      height: 3px;
-      width: 100%;
-      transform-origin: left;
-      background: linear-gradient(90deg, #38bdf8, #6366f1);
-      z-index: 11;
-      animation: heroProgress 4s linear forwards;
-    }
-    @keyframes heroProgress {
-      from { transform: scaleX(0); }
-      to   { transform: scaleX(1); }
-    }
-    #hero-wrap {
-      transition: box-shadow 0.4s;
-    }
-    #hero-wrap:hover {
-      box-shadow: 0 20px 50px -20px rgba(56, 189, 248, 0.5);
-    }
-
-    /* ========== ENCABEZADO ========== */
-    .app-header {
-      transition: box-shadow 0.3s, border-color 0.3s;
-      border-bottom: 1px solid transparent;
-    }
-    .app-header.scrolled {
-      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
-      border-bottom-color: rgba(255, 255, 255, 0.06);
-    }
-
-    /* ========== NAVEGACIÓN INFERIOR ========== */
-    .nav-btn.nav-on {
-      background: #fff;
-      color: #000;
-      box-shadow: 0 6px 18px -6px rgba(255, 255, 255, 0.45);
-    }
-
-    /* ========== BUSCADOR ========== */
-    #global-search-input {
-      transition: box-shadow 0.25s, border-color 0.25s;
-    }
-    #global-search-input:focus {
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
-    }
-
-    /* ========== CARGA (SKELETON) ========== */
-    .skeleton {
-      position: relative;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 1rem;
-      height: 68px;
-    }
-    .skeleton::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.08) 50%, transparent 80%);
+    /* Señales: barrido de luz al tocar */
+    #matches-container a { position: relative; overflow: hidden; }
+    #matches-container a::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 30%, rgba(56,189,248,.2) 50%, transparent 70%);
       transform: translateX(-100%);
-      animation: shimmer 1.3s infinite;
     }
-    @keyframes shimmer {
-      to { transform: translateX(100%); }
+    #matches-container a:hover::after, #matches-container a:active::after {
+      transform: translateX(100%); transition: transform .6s ease;
     }
+    #matches-container a:active { transform: scale(.98); }
+    @keyframes softPulse { 50% { opacity: .4; } }
+    #matches-container > p { animation: softPulse 1.4s ease-in-out infinite; }
 
-    /* ========== ACCESIBILIDAD ========== */
-    :focus-visible {
-      outline: 2px solid #38bdf8;
-      outline-offset: 2px;
+    /* Barra inferior */
+    nav.glass-panel { box-shadow: 0 12px 40px -10px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.04); }
+    nav button { transition: all .25s; }
+    nav button:active { transform: scale(.94); }
+    nav button.bg-white { box-shadow: 0 6px 22px -6px rgba(56,189,248,.65); }
+
+    /* Búsqueda, aviso y modal de salida */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.85) translate3d(0, 16px, 0); }
+      to   { opacity: 1; transform: none; }
     }
+    #search-overlay:not(.hidden) { animation: fadeIn .2s ease-out; }
+    #toast-msg:not(.hidden) { animation: popIn .3s cubic-bezier(.34, 1.56, .64, 1); }
+    #exit-modal.flex { animation: fadeIn .2s ease-out; }
+    #exit-modal.flex > div {
+      animation: popIn .35s cubic-bezier(.34, 1.56, .64, 1);
+      box-shadow: 0 30px 80px -20px rgba(56,189,248,.35);
+    }
+    #exit-modal .rounded-full { animation: ring 2s ease-out infinite; }
+    @keyframes spinBall { to { transform: rotate(360deg); } }
+    #exit-modal .fa-futbol { animation: spinBall 6s linear infinite; }
+    #exit-modal button:first-of-type {
+      background-image: linear-gradient(135deg, #7dd3fc, #38bdf8 55%, #2563eb);
+      box-shadow: 0 10px 24px -10px rgba(56,189,248,.8);
+    }
+    #exit-modal button:last-of-type { border: 1px solid rgba(255,255,255,.12); }
+
+    /* Respeta a quien tiene las animaciones desactivadas */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
@@ -259,7 +209,7 @@
   <div class="max-w-lg mx-auto min-h-screen flex flex-col relative">
 
     <!-- Header -->
-    <header id="app-header" class="app-header px-5 pt-6 pb-4 flex items-center justify-between sticky top-0 z-30 bg-[#050507]/85 backdrop-blur-lg">
+    <header class="px-5 pt-6 pb-4 flex items-center justify-between sticky top-0 z-30 bg-[#050507]/85 backdrop-blur-lg">
       <div>
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-6 rounded-full bg-gradient-to-b from-sky-400 to-blue-600"></span>
@@ -268,7 +218,7 @@
         <p id="today-date" class="text-xs text-zinc-400 mt-0.5 pl-4"></p>
       </div>
 
-      <button onclick="openSearchOverlay()" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-zinc-300 hover:text-white hover:border-sky-400/40 active:scale-95 transition">
+      <button onclick="openSearchOverlay()" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-zinc-300 hover:text-white active:scale-95 transition">
         <i class="fa-solid fa-magnifying-glass text-sm"></i>
       </button>
     </header>
@@ -277,30 +227,29 @@
     <main id="tab-inicio" class="px-5 space-y-7 flex-grow">
 
       <!-- Carrusel destacado -->
-      <div id="hero-wrap" class="reveal relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl h-56 group select-none">
+      <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl h-56 group select-none">
         <div id="hero-carousel-track" class="flex h-full transition-transform duration-500 ease-out"></div>
 
-        <button onclick="prevHeroSlide(event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white/80 hover:text-white hover:bg-sky-500/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-20">
+        <button onclick="prevHeroSlide(event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white/80 hover:text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
           <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
-        <button onclick="nextHeroSlide(event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white/80 hover:text-white hover:bg-sky-500/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-20">
+        <button onclick="nextHeroSlide(event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white/80 hover:text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
 
-        <div id="hero-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20"></div>
-        <div id="hero-progress"></div>
+        <div id="hero-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
       </div>
 
       <!-- Canales destacados -->
-      <section class="reveal" style="--i:2">
+      <section>
         <div class="flex items-center justify-between mb-3.5">
           <h2 class="text-base font-bold text-white">Canales Destacados</h2>
           <button onclick="switchBottomTab('canales')" class="text-xs font-semibold text-sky-400 hover:underline">Ver todos</button>
         </div>
 
         <div class="grid grid-cols-4 gap-2.5">
-          <div onclick="openChannel(0)" class="channel-box reveal rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square" style="--i:3">
-            <div class="icon-pop grid grid-cols-2 gap-1 w-7 h-7 mb-2">
+          <div onclick="openChannel(0)" class="channel-box rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square">
+            <div class="grid grid-cols-2 gap-1 w-7 h-7 mb-2">
               <span class="border border-sky-400 rounded-[3px]"></span>
               <span class="border border-sky-400 rounded-[3px]"></span>
               <span class="border border-sky-400 rounded-[3px]"></span>
@@ -309,22 +258,22 @@
             <span class="text-[10px] font-bold tracking-tight text-zinc-200 leading-none">MULTI-CAM</span>
           </div>
 
-          <div onclick="openChannel(1)" class="channel-box reveal rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square" style="--i:4">
+          <div onclick="openChannel(1)" class="channel-box rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square">
             <div class="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center mb-2">
               <i class="fa-solid fa-futbol text-emerald-400 text-sm"></i>
             </div>
             <span class="text-[10px] font-bold tracking-tight text-zinc-200 leading-none">NACIONAL</span>
           </div>
 
-          <div onclick="openChannel(2)" class="channel-box reveal rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square" style="--i:5">
+          <div onclick="openChannel(2)" class="channel-box rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square">
             <div class="w-8 h-8 rounded-full bg-indigo-500/15 flex items-center justify-center mb-2">
               <i class="fa-brands fa-discord text-indigo-400 text-base"></i>
             </div>
             <span class="text-[10px] font-bold tracking-tight text-zinc-200 leading-none">COMUNIDAD</span>
           </div>
 
-          <div onclick="openChannel(3)" class="channel-box reveal rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square" style="--i:6">
-            <div class="icon-pop w-8 h-8 rounded-full bg-red-500/15 flex items-center justify-center mb-2">
+          <div onclick="openChannel(3)" class="channel-box rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square">
+            <div class="w-8 h-8 rounded-full bg-red-500/15 flex items-center justify-center mb-2">
               <span class="text-lg font-black italic text-red-500">Z</span>
             </div>
             <span class="text-[10px] font-bold tracking-tight text-zinc-200 leading-none">ZONA Z</span>
@@ -333,7 +282,7 @@
       </section>
 
       <!-- Agenda -->
-      <section class="space-y-3 reveal" style="--i:7">
+      <section class="space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-white">Agenda Deportiva</h2>
           <div class="flex gap-1.5">
@@ -342,6 +291,7 @@
           </div>
         </div>
 
+        <p id="source-status" class="text-[10px] text-zinc-500 -mt-1"></p>
         <div id="matches-container" class="space-y-2.5"></div>
       </section>
 
@@ -359,13 +309,13 @@
 
     <!-- Navegación inferior -->
     <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass-panel rounded-2xl p-1.5 flex items-center justify-around z-30 shadow-2xl">
-      <button id="nav-inicio" onclick="switchBottomTab('inicio')" class="nav-btn nav-on flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 text-zinc-400">
+      <button id="nav-inicio" onclick="switchBottomTab('inicio')" class="flex-1 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-house"></i> Inicio
       </button>
-      <button id="nav-canales" onclick="switchBottomTab('canales')" class="nav-btn flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2">
+      <button id="nav-canales" onclick="switchBottomTab('canales')" class="flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-tv"></i> Canales
       </button>
-      <button onclick="openSearchOverlay()" class="nav-btn flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2">
+      <button onclick="openSearchOverlay()" class="flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-search"></i> Buscar
       </button>
     </nav>
@@ -383,6 +333,21 @@
         <button onclick="closeSearchOverlay()" class="text-sm font-semibold text-zinc-400 hover:text-white px-2">Cerrar</button>
       </div>
       <div id="search-results" class="space-y-2.5 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal salir -->
+  <div id="exit-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-6">
+    <div class="glass-panel w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl border border-sky-400/20">
+      <div class="w-14 h-14 mx-auto rounded-full bg-sky-500/15 flex items-center justify-center mb-4">
+        <i class="fa-solid fa-futbol text-sky-400 text-2xl"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-white">¿Salir de la app?</h3>
+      <p class="text-xs text-zinc-400 mt-1.5">Hay partidos en vivo, no te los pierdas.</p>
+      <div class="flex gap-2.5 mt-5">
+        <button onclick="cerrarSalir()" class="flex-1 py-3 rounded-2xl bg-sky-500 text-black text-sm font-bold active:scale-95 transition">Quedarme</button>
+        <button onclick="confirmarSalir()" class="flex-1 py-3 rounded-2xl bg-white/10 text-zinc-200 text-sm font-bold active:scale-95 transition">Salir</button>
+      </div>
     </div>
   </div>
 
@@ -407,31 +372,6 @@
         window.location.href = a.href;
       }
     });
-
-    /* ========== EFECTO ONDA (RIPPLE) EN BOTONES Y TARJETAS ========== */
-    document.addEventListener('pointerdown', function (e) {
-      const el = e.target.closest('button, .channel-box, .fx');
-      if (!el) return;
-
-      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      el.style.overflow = 'hidden';
-
-      const rect = el.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height) * 2;
-      const wave = document.createElement('span');
-      wave.className = 'ripple-wave';
-      wave.style.width = wave.style.height = size + 'px';
-      wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
-      wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
-      el.appendChild(wave);
-      wave.addEventListener('animationend', () => wave.remove());
-    }, { passive: true });
-
-    /* Sombra del encabezado al hacer scroll */
-    window.addEventListener('scroll', () => {
-      document.getElementById('app-header')
-        .classList.toggle('scrolled', window.scrollY > 8);
-    }, { passive: true });
 
     // Fecha de hoy automática
     document.getElementById('today-date').textContent =
@@ -468,80 +408,221 @@
       }
     ];
 
-    /* ========== EVENTOS DESDE JSON REMOTO ========== */
-    const EVENTS_JSON_URL = 'https://televiax.alwaysdata.net/susen/eventos_diarios.json';
+    /* ========== EVENTOS (varias fuentes, con respaldo) ========== */
+    const EVENTS_SOURCES = [
+      { name: 'todo-pelota', url: 'https://todo-pelota.st/eventos.js?v=29927656' },
+      { name: 'respaldo',    url: 'https://televiax.alwaysdata.net/susen/eventos_diarios.json' }
+    ];
     let matches = [];
     let currentMatchFilter = 'all';
+
+    // Nombres de campo que acepta cada dato (el primero que exista se usa)
+    const K = {
+      title:  ['title', 'titulo', 'evento', 'partido', 'match', 'event', 'name', 'nombre'],
+      home:   ['local', 'home', 'equipo1', 'equipo_local', 'team1', 'teamA'],
+      away:   ['visitante', 'away', 'equipo2', 'equipo_visitante', 'team2', 'teamB'],
+      time:   ['time', 'hora', 'hour', 'horario', 'start', 'fecha_hora', 'date', 'fecha'],
+      league: ['league', 'liga', 'competicion', 'competencia', 'torneo', 'campeonato', 'categoria', 'category'],
+      chans:  ['canales', 'channels', 'links', 'streams', 'opciones', 'servidores', 'servers', 'senales', 'fuentes'],
+      cname:  ['canal', 'nombre', 'name', 'title', 'channel', 'label'],
+      curl:   ['url', 'link', 'src', 'href', 'iframe', 'embed'],
+      live:   ['live', 'envivo', 'en_vivo', 'status', 'estado']
+    };
+    const hasAny = (o, keys) => keys.some(k => o[k] != null && o[k] !== '');
+    const pick = (o, keys, d = '') => {
+      for (const k of keys) if (o[k] != null && o[k] !== '') return o[k];
+      return d;
+    };
 
     // Convierte "Equipo A vs Equipo B" en los dos nombres que usa la interfaz.
     function splitMatchTitle(title) {
       const parts = String(title || '').split(/\s+vs\.?\s+/i);
       return {
         teamA: (parts[0] || 'Por definir').trim(),
-        // Si el JSON incluye un tercer segmento como "Por definir",
-        // se ignora y solo se muestran los dos equipos.
         teamB: (parts[1] || 'Por definir').trim()
       };
     }
 
-    function normalizeRemoteMatches(data) {
-      if (!Array.isArray(data)) {
-        throw new Error('El JSON remoto no contiene una lista de eventos.');
+    function formatTime(v) {
+      if (v == null || v === '') return '';
+      const fmt = d => d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+      if (typeof v === 'number') return fmt(new Date(v < 1e12 ? v * 1000 : v));
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const d = new Date(s);
+        if (!isNaN(d)) return fmt(d);
       }
+      return s;
+    }
 
-      return data.map((event, index) => {
-        const teams = splitMatchTitle(event.title);
-        const remoteChannels = Array.isArray(event.canales) ? event.canales : [];
+    /* ---- Lectura del archivo (.json o .js) ---- */
+    // Busca el cierre del [ ] o { } que empieza en la posición i
+    function matchBracket(t, i) {
+      let depth = 0, str = null;
+      for (let k = i; k < t.length; k++) {
+        const c = t[k];
+        if (str) { if (c === '\\') k++; else if (c === str) str = null; continue; }
+        if (c === '"' || c === "'" || c === '`') { str = c; continue; }
+        if (c === '/' && t[k + 1] === '/') { k = t.indexOf('\n', k); if (k < 0) return -1; continue; }
+        if (c === '/' && t[k + 1] === '*') { k = t.indexOf('*/', k + 2); if (k < 0) return -1; k++; continue; }
+        if (c === '[' || c === '{') depth++;
+        else if (c === ']' || c === '}') { depth--; if (depth === 0) return k; }
+      }
+      return -1;
+    }
 
-        return {
-          id: index + 1,
-          live: false,
-          time: String(event.time || ''),
-          league: String(event.league || 'Evento deportivo'),
-          teamA: teams.teamA,
-          teamB: teams.teamB,
-          flag: '',
-          icon: String(event.icon || ''),
-          signals: remoteChannels.map((channel, channelIndex) => ({
-            name: `Señal ${channelIndex + 1} • ${String(channel.canal || 'Canal')}`,
+    // Texto -> datos. Si es JSON lo lee directo; si es JavaScript extrae
+    // los datos asignados (const x = [...], var y = {...}, window.z = ...)
+    function parseEventsText(text) {
+      const t = String(text || '').replace(/^\uFEFF/, '').trim();
+      try { return JSON.parse(t); } catch (e) {}
+
+      const found = {};
+      const re = /(?:(?:const|let|var)\s+)?(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?=[\[{])/g;
+      let m;
+      while ((m = re.exec(t))) {
+        const start = re.lastIndex;
+        const end = matchBracket(t, start);
+        if (end < 0) continue;
+        const src = t.slice(start, end + 1);
+        re.lastIndex = end + 1;
+        try { found[m[1] + '_' + start] = JSON.parse(src); continue; } catch (e) {}
+        try { found[m[1] + '_' + start] = new Function('return (' + src + ')')(); } catch (e) {}
+      }
+      return found;
+    }
+
+    // Plan B si fetch falla (CORS): carga el .js como <script> y lee lo que defina en window
+    function loadViaScript(url) {
+      return new Promise((resolve, reject) => {
+        const before = new Set(Object.keys(window));
+        const sc = document.createElement('script');
+        sc.src = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+        sc.onload = () => {
+          const found = {};
+          Object.keys(window).forEach(k => { if (!before.has(k)) found[k] = window[k]; });
+          sc.remove();
+          resolve(found);
+        };
+        sc.onerror = () => reject(new Error('No se pudo cargar el script'));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function fetchText(url) {
+      const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }
+
+    /* ---- Búsqueda y normalización de eventos ---- */
+    function looksLikeEvent(o) {
+      const hasName = hasAny(o, K.title) || (hasAny(o, K.home) && hasAny(o, K.away));
+      const hasMeta = hasAny(o, K.time) || hasAny(o, K.league) || hasAny(o, K.chans);
+      return hasName && hasMeta;
+    }
+
+    // Recorre los datos y junta TODOS los objetos que parecen eventos
+    function collectEvents(data) {
+      const events = [], seen = new WeakSet();
+      (function walk(v, depth) {
+        if (!v || typeof v !== 'object' || depth > 4 || seen.has(v)) return;
+        seen.add(v);
+        if (Array.isArray(v)) {
+          const evs = v.filter(x => x && typeof x === 'object' && !Array.isArray(x) && looksLikeEvent(x));
+          if (evs.length) { events.push(...evs); return; }
+          v.forEach(x => walk(x, depth + 1));
+        } else {
+          Object.values(v).forEach(x => walk(x, depth + 1));
+        }
+      })(data, 0);
+      return events;
+    }
+
+    function normalizeEvents(list) {
+      const unique = new Set();
+      const result = [];
+
+      list.forEach(ev => {
+        let teamA = pick(ev, K.home), teamB = pick(ev, K.away);
+        const title = pick(ev, K.title);
+        if (!teamA && !teamB) ({ teamA, teamB } = splitMatchTitle(title));
+
+        const time = formatTime(pick(ev, K.time));
+        const league = String(pick(ev, K.league, 'Evento deportivo'));
+        const key = [teamA, teamB, time, league].join('|');
+        if (unique.has(key)) return;
+        unique.add(key);
+
+        const raw = pick(ev, K.chans, []);
+        const chList = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+        const signals = chList
+          .map(ch => (typeof ch === 'string' ? { url: ch } : ch || {}))
+          .map((ch, i) => ({
+            name: `Señal ${i + 1} • ${String(pick(ch, K.cname, 'Canal'))}`,
             lang: '',
             quality: '',
-            url: String(channel.url || ''),
-            actividad: String(channel.actividad || '')
-          })).filter(signal => signal.url)
-        };
+            url: String(pick(ch, K.curl, ''))
+          }))
+          .filter(sig => sig.url);
+
+        const lv = pick(ev, K.live, '');
+        result.push({
+          id: result.length + 1,
+          live: lv === true || lv === 1 || lv === '1' || /vivo|live/i.test(String(lv)),
+          time,
+          league,
+          teamA: String(teamA || 'Por definir'),
+          teamB: String(teamB || 'Por definir'),
+          flag: '',
+          icon: String(pick(ev, ['icon', 'logo', 'img'])),
+          signals
+        });
       });
+      return result;
+    }
+
+    async function loadEventsFrom(url) {
+      let data;
+      try {
+        data = parseEventsText(await fetchText(url));
+      } catch (e) {
+        data = await loadViaScript(url);
+      }
+      return normalizeEvents(collectEvents(data));
     }
 
     async function loadRemoteMatches() {
       const container = document.getElementById('matches-container');
-      container.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      const status = document.getElementById('source-status');
+      container.innerHTML = '<p class="text-center text-zinc-400 text-xs py-5">Cargando agenda deportiva...</p>';
+      status.textContent = '';
 
-      try {
-        const response = await fetch(EVENTS_JSON_URL, { cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error(`Error HTTP ${response.status}`);
+      for (const source of EVENTS_SOURCES) {
+        try {
+          const list = await loadEventsFrom(source.url);
+          if (!list.length) throw new Error('La fuente no devolvió eventos');
+
+          matches = list;
+          status.textContent = `Fuente: ${source.name} • ${list.length} eventos`;
+          renderMatches(currentMatchFilter === 'live' ? matches.filter(m => m.live) : matches);
+
+          // Si la búsqueda está abierta, actualiza sus resultados con los datos nuevos.
+          const searchInput = document.getElementById('global-search-input');
+          if (searchInput && searchInput.value.trim()) handleGlobalSearch();
+          return;
+        } catch (error) {
+          console.error(`Fuente "${source.name}" falló:`, error);
         }
-
-        const data = await response.json();
-        matches = normalizeRemoteMatches(data);
-        renderMatches(currentMatchFilter === 'live'
-          ? matches.filter(match => match.live)
-          : matches);
-
-        // Si la búsqueda está abierta, actualiza sus resultados con los datos nuevos.
-        const searchInput = document.getElementById('global-search-input');
-        if (searchInput && searchInput.value.trim()) handleGlobalSearch();
-      } catch (error) {
-        console.error('No se pudo cargar el JSON de eventos:', error);
-        matches = [];
-        container.innerHTML = `
-          <div class="glass-panel rounded-2xl p-4 text-center reveal">
-            <p class="text-sm font-bold text-white">No se pudo cargar la agenda</p>
-            <p class="text-xs text-zinc-400 mt-1">Comprueba tu conexión e inténtalo de nuevo.</p>
-            <button onclick="loadRemoteMatches()" class="mt-3 px-4 py-2 rounded-xl bg-sky-500 text-black text-xs font-bold">Reintentar</button>
-          </div>`;
       }
+
+      matches = [];
+      container.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 text-center">
+          <p class="text-sm font-bold text-white">No se pudo cargar la agenda</p>
+          <p class="text-xs text-zinc-400 mt-1">Comprueba tu conexión e inténtalo de nuevo.</p>
+          <button onclick="loadRemoteMatches()" class="mt-3 px-4 py-2 rounded-xl bg-sky-500 text-black text-xs font-bold">Reintentar</button>
+        </div>`;
     }
 
     /* Cada canal tiene "url". Pega aquí el enlace de cada señal.
@@ -565,11 +646,11 @@
 
       track.innerHTML = heroEvents.map((ev, i) => `
         <a href="${ev.url || '#'}" ${ev.url ? '' : `onclick="event.preventDefault(); showToast('Asigna una URL para: ${ev.title}')"`}
-           class="hero-slide ${i === 0 ? 'active' : ''} min-w-full h-full relative cursor-pointer flex flex-col justify-between p-5 block overflow-hidden">
+           class="min-w-full h-full relative cursor-pointer flex flex-col justify-between p-5 block">
           <img src="${ev.image}"
                onerror="this.src='https://placehold.co/900x500/0f172a/38bdf8?text=Vea+Diferente+En+Vivo'"
                alt="${ev.title}"
-               class="absolute inset-0 w-full h-full object-cover object-center">
+               class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105">
 
           <div class="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/60 to-black/30"></div>
 
@@ -604,24 +685,12 @@
       startHeroAutoPlay();
     }
 
-    function restartHeroProgress() {
-      const bar = document.getElementById('hero-progress');
-      if (!bar) return;
-      bar.style.animation = 'none';
-      void bar.offsetWidth; // reinicia la animación
-      bar.style.animation = '';
-    }
-
     function updateHeroSlide() {
       const track = document.getElementById('hero-carousel-track');
       track.style.transform = `translateX(-${currentHeroIndex * 100}%)`;
-      document.querySelectorAll('.hero-slide').forEach((s, idx) => {
-        s.classList.toggle('active', idx === currentHeroIndex);
-      });
       document.querySelectorAll('.hero-dot').forEach((dot, idx) => {
         dot.className = `hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === currentHeroIndex ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/40'}`;
       });
-      restartHeroProgress();
     }
 
     function nextHeroSlide(e) {
@@ -657,24 +726,13 @@
       startHeroAutoPlay();
     }
 
-    /* Deslizar con el dedo en el carrusel */
-    (function enableHeroSwipe() {
-      const wrap = document.getElementById('hero-wrap');
-      let startX = 0;
-      wrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-      wrap.addEventListener('touchend', e => {
-        const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) dx < 0 ? nextHeroSlide() : prevHeroSlide();
-      }, { passive: true });
-    })();
-
     /* ========== AGENDA ========== */
     function renderMatches(items) {
       const container = document.getElementById('matches-container');
-      container.innerHTML = items.map((m, idx) => `
-        <div class="match-card reveal glass-panel rounded-2xl overflow-hidden border border-white/10" style="--i:${idx}">
+      container.innerHTML = items.map(m => `
+        <div class="glass-panel rounded-2xl overflow-hidden transition border border-white/10">
           <div onclick="toggleMatchSubmenu(${m.id})"
-               class="fx p-4 flex items-center gap-3 cursor-pointer hover:bg-white/[0.03] transition">
+               class="p-4 flex items-center gap-3 cursor-pointer hover:bg-white/[0.03] transition active:scale-[0.99]">
 
             <div class="w-[58px] shrink-0 text-center">
               ${m.live
@@ -697,18 +755,18 @@
             </div>
           </div>
 
-          <div id="submenu-match-${m.id}" class="submenu hidden bg-black/40 border-t border-white/5 px-4 py-3 space-y-2">
+          <div id="submenu-match-${m.id}" class="hidden bg-black/40 border-t border-white/5 px-4 py-3 space-y-2">
             <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Señales disponibles (${m.signals.length}):</p>
-            ${m.signals.length ? m.signals.map((sig, si) => `
-              <a href="${sig.url}" style="--s:${si}"
-                 class="signal-item fx w-full flex items-center justify-between p-3 rounded-xl bg-zinc-900/90 hover:bg-sky-500/15 border border-white/5 hover:border-sky-400/40 text-left transition group">
+            ${m.signals.length ? m.signals.map(sig => `
+              <a href="${sig.url}"
+                 class="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-900/90 hover:bg-sky-500/15 border border-white/5 hover:border-sky-400/40 text-left transition group">
                 <div class="flex items-center gap-2.5 min-w-0 pr-2">
                   <span class="w-2 h-2 shrink-0 rounded-full ${m.live ? 'bg-rose-500 live-pulse' : 'bg-sky-400'}"></span>
                   <p class="text-xs font-bold text-white group-hover:text-sky-300 transition truncate">${sig.name}</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  ${sig.quality ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-zinc-200">${sig.quality}</span>` : ''}
-                  <i class="fa-solid fa-play text-[10px] text-sky-400 group-hover:translate-x-0.5 transition"></i>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-zinc-200">${sig.quality}</span>
+                  <i class="fa-solid fa-play text-[10px] text-sky-400"></i>
                 </div>
               </a>
             `).join('') : '<p class="text-xs text-zinc-500 py-2">No hay señales disponibles.</p>'}
@@ -735,8 +793,8 @@
     function renderAllChannels() {
       const grid = document.getElementById('all-channels-grid');
       grid.innerHTML = channels.map((c, i) => `
-        <div onclick="openChannel(${i})" style="--i:${i}"
-             class="channel-box reveal rounded-3xl p-5 flex flex-col items-center justify-center text-center cursor-pointer">
+        <div onclick="openChannel(${i})"
+             class="channel-box rounded-3xl p-5 flex flex-col items-center justify-center text-center cursor-pointer">
           <div class="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center mb-3">
             <i class="fa-solid ${c.icon} text-2xl ${c.color}"></i>
           </div>
@@ -765,21 +823,18 @@
       const canales = document.getElementById('tab-canales');
       const navInicio = document.getElementById('nav-inicio');
       const navCanales = document.getElementById('nav-canales');
-      const off = 'nav-btn flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2';
-      const on  = 'nav-btn nav-on flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2';
 
       if (tab === 'inicio') {
         inicio.classList.remove('hidden');
         canales.classList.add('hidden');
-        navInicio.className = on;
-        navCanales.className = off;
+        navInicio.className = 'flex-1 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2 transition';
+        navCanales.className = 'flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition';
       } else {
         inicio.classList.add('hidden');
         canales.classList.remove('hidden');
-        navCanales.className = on;
-        navInicio.className = off;
+        navCanales.className = 'flex-1 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2 transition';
+        navInicio.className = 'flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition';
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* ========== BÚSQUEDA ========== */
@@ -802,10 +857,9 @@
         .map((c, i) => ({ c, i }))
         .filter(o => o.c.name.toLowerCase().includes(q));
 
-      let n = 0;
       res.innerHTML = [
         ...filteredMatches.map(m => `
-          <a href="${(m.signals[0] && m.signals[0].url) || '#'}" onclick="closeSearchOverlay()" style="--i:${n++}" class="fx reveal glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer block hover:border-sky-400/40 transition">
+          <a href="${(m.signals[0] && m.signals[0].url) || '#'}" onclick="closeSearchOverlay()" class="glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer block">
             <div>
               <span class="text-[10px] text-sky-400 font-bold uppercase">${m.league}</span>
               <p class="text-sm font-bold text-white">${m.teamA} vs ${m.teamB}</p>
@@ -814,7 +868,7 @@
           </a>
         `),
         ...filteredChannels.map(o => `
-          <div onclick="closeSearchOverlay(); openChannel(${o.i})" style="--i:${n++}" class="fx reveal glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer hover:border-emerald-400/40 transition">
+          <div onclick="closeSearchOverlay(); openChannel(${o.i})" class="glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer">
             <div>
               <span class="text-[10px] text-emerald-400 font-bold uppercase">Canal en Vivo</span>
               <p class="text-sm font-bold">${o.c.name}</p>
@@ -826,13 +880,11 @@
     }
 
     /* ========== UTILIDADES ========== */
-    let toastTimer;
     function showToast(text) {
       const toast = document.getElementById('toast-msg');
       document.getElementById('toast-text').textContent = text;
       toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+      setTimeout(() => toast.classList.add('hidden'), 2500);
     }
 
     function launchStream(title, sub, isMulti, streamUrl = '') {
@@ -842,6 +894,41 @@
         showToast(`Asigna una URL para: ${title}`);
       }
     }
+
+    /* ========== MODAL DE SALIDA ========== */
+    function abrirSalir() {
+      const m = document.getElementById('exit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function cerrarSalir() {
+      const m = document.getElementById('exit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmarSalir() {
+      if (window.AndroidBridge && AndroidBridge.salirApp) AndroidBridge.salirApp();
+      else cerrarSalir();
+    }
+
+    // La app llama a esto al pulsar "atrás": cierra capas y, al final, pregunta si salir
+    window.mostrarSalir = function () {
+      const search = document.getElementById('search-overlay');
+      if (!search.classList.contains('hidden')) { closeSearchOverlay(); return 'ok'; }
+
+      const m = document.getElementById('exit-modal');
+      if (!m.classList.contains('hidden')) { cerrarSalir(); return 'ok'; }
+
+      if (!document.getElementById('tab-canales').classList.contains('hidden')) {
+        switchBottomTab('inicio');
+        return 'ok';
+      }
+
+      abrirSalir();
+      return 'ok';
+    };
 
     initHeroCarousel();
     loadRemoteMatches();
