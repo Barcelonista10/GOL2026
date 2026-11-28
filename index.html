@@ -1,1202 +1,684 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#07090E">
-    <title>Pelota Libre - Streaming & IPTV</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons & FontAwesome -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        display: ['"Outfit"', 'sans-serif'],
-                    },
-                    colors: {
-                        magma: {
-                            bg: '#07090E',
-                            surface: '#111520',
-                            card: '#161B28',
-                            blue: '#007BFF',
-                            cyan: '#00E5FF',
-                            accent: '#3B82F6',
-                            gold: '#F59E0B'
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'float': 'float 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-4px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(0, 229, 255, 0.2);
-            border-radius: 10px;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07090E">
+<title>Pelota Libre - Streaming & IPTV</title>
+<style>
+:root{--bg:#07090E;--sf:#111520;--cd:#161B28;--cy:#00E5FF;--cy2:#67e8f9;--tx:#f1f5f9;--mt:#94a3b8;--ln:rgba(255,255,255,.08);--gr:linear-gradient(135deg,#007BFF,#00B4D8);--red:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#040508;color:var(--tx);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ic.sm{width:12px;height:12px}
 
-        /* Luz ambiente (Azul profundo y Cian) */
-        #app-container::before {
-            content: '';
-            position: absolute;
-            inset: -15%;
-            z-index: 0;
-            pointer-events: none;
-            background:
-                radial-gradient(45% 35% at 15% 15%, rgba(0, 123, 255, 0.16), transparent 70%),
-                radial-gradient(40% 30% at 85% 75%, rgba(0, 229, 255, 0.12), transparent 70%);
-            animation: ambientDrift 16s ease-in-out infinite alternate;
-        }
-        @keyframes ambientDrift {
-            from { transform: translate3d(0, 0, 0) scale(1); }
-            to   { transform: translate3d(-4%, 4%, 0) scale(1.1); }
-        }
+#app{position:relative;width:100%;height:100dvh;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:640px){#app{width:400px;height:820px;border-radius:38px;border:6px solid #1E2230}}
 
-        .glass-panel {
-            background: rgba(17, 21, 32, 0.82);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 229, 255, 0.08);
-        }
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--sf);border-bottom:1px solid var(--ln);flex-shrink:0;z-index:20}
+.hl{display:flex;align-items:center;gap:12px}
+.ib{padding:8px;border-radius:12px;background:rgba(255,255,255,.05);color:#e2e8f0;display:flex}
+.ib:active{background:rgba(0,123,255,.2)}
+.logo{width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#2563eb,#22d3ee);display:flex;align-items:center;justify-content:center}
+.logo svg{width:16px;height:16px;fill:#fff}
+.brand{display:flex;align-items:center;gap:8px}
+#header-title{font-weight:700;font-size:18px;line-height:1}
+#today-date{font-size:10px;color:var(--cy);opacity:.8;margin-top:2px}
 
-        .flame-glow {
-            filter: drop-shadow(0 0 18px rgba(0, 123, 255, 0.65));
-        }
+/* Scroll */
+#scroll{flex:1;overflow-y:auto;padding-bottom:96px;scrollbar-width:none}
+#scroll::-webkit-scrollbar{display:none}
+main{padding:14px 16px 0;display:flex;flex-direction:column;gap:22px}
+.sec-t{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec-t::before{content:"";width:6px;height:16px;border-radius:9px;background:linear-gradient(#22d3ee,#2563eb)}
+.row{display:flex;align-items:center;justify-content:space-between}
+.pills{display:flex;gap:6px}
+.pill{padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;background:var(--cd);border:1px solid var(--ln);color:var(--mt)}
+.pill.on{background:var(--gr);color:#fff;border-color:transparent}
+#source-status{font-size:10px;color:var(--cy);opacity:.7;margin:4px 0 8px}
 
-        .no-tap-highlight {
-            -webkit-tap-highlight-color: transparent;
-        }
+/* Hero */
+#hero{position:relative;height:192px;border-radius:24px;overflow:hidden;border:1px solid rgba(0,229,255,.2)}
+#track{display:flex;height:100%;transition:transform .4s ease-out}
+.slide{min-width:100%;height:100%;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px;overflow:hidden;background:linear-gradient(135deg,#071929,#0b2a4a)}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#07090E,rgba(7,9,14,.5) 55%,rgba(0,0,0,.25))}
+.slide>div{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(225,29,72,.9);font-size:10px;font-weight:800}
+.dot{width:6px;height:6px;border-radius:50%;background:#fff;flex-shrink:0}
+.lg{padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);font-size:11px;font-weight:600;color:#a5f3fc}
+.slide .bt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:8px}
+.slide .st{font-size:11px;font-weight:700;color:var(--cy)}
+.slide h2{font-size:16px;font-weight:800;line-height:1.2}
+.slide .sb{font-size:11px;color:#cbd5e1;margin-top:2px}
+.pb{width:36px;height:36px;border-radius:50%;background:linear-gradient(45deg,#2563eb,#22d3ee);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+#dots i{height:6px;width:6px;border-radius:99px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}
+#dots i.on{width:20px;background:var(--cy)}
 
-        /* ========== TARJETAS DE CANAL ========== */
-        .channel-box {
-            background: linear-gradient(145deg, #151A28 0%, #0C0F17 100%);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                        border-color 0.25s, box-shadow 0.25s;
-            position: relative;
-            overflow: hidden;
-        }
-        .channel-box::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(115deg, transparent 35%, rgba(0, 229, 255, 0.12) 50%, transparent 65%);
-            transform: translateX(-120%);
-            pointer-events: none;
-        }
-        .channel-box:hover {
-            transform: translateY(-3px);
-            border-color: rgba(0, 229, 255, 0.45);
-            box-shadow: 0 12px 28px -10px rgba(0, 123, 255, 0.4);
-        }
-        .channel-box:hover::after {
-            transform: translateX(120%);
-            transition: transform 0.7s ease;
-        }
-        .channel-box i, .channel-box .icon-pop {
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .channel-box:hover i, .channel-box:hover .icon-pop {
-            transform: scale(1.15) rotate(-5deg);
-        }
+/* Agenda */
+#matches{display:flex;flex-direction:column;gap:10px}
+.mc{background:rgba(17,21,32,.95);border:1px solid var(--ln);border-radius:16px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 68px}
+.mh{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
+.mh:active{background:rgba(255,255,255,.04)}
+.mt{width:54px;flex-shrink:0;text-align:center}
+.live{font-size:10px;font-weight:800;color:var(--red);line-height:1.15;display:block}
+.tm{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;color:#a5f3fc;background:rgba(23,37,84,.7);border:1px solid rgba(0,229,255,.2);padding:4px 8px;border-radius:8px}
+.sep{width:1px;height:32px;background:var(--ln);flex-shrink:0}
+.mi{min-width:0;flex:1}
+.mi small{display:block;font-size:11px;color:var(--mt);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi b{display:block;font-size:14px;margin-top:2px;line-height:1.3;word-break:break-word}
+.mi b span{color:rgba(0,229,255,.7);font-weight:400;margin:0 2px}
+.chev{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;color:var(--mt);flex-shrink:0;transition:transform .2s}
+.mc.open .chev{transform:rotate(180deg)}
+.sub{display:none;background:rgba(0,0,0,.45);border-top:1px solid var(--ln);padding:12px 14px;flex-direction:column;gap:8px}
+.mc.open .sub{display:flex}
+.sub h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cy);opacity:.8}
+.sig{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:var(--cd);border:1px solid var(--ln)}
+.sig:active{background:rgba(37,99,235,.25);border-color:rgba(0,229,255,.4)}
+.sig p{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;font-weight:700}
+.sig p span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig .dot{background:var(--cy)}
+.sig .dot.lv{background:var(--red)}
+.sig .ic{color:var(--cy)}
+.empty{font-size:12px;color:#64748b;padding:8px 0}
+.card{background:rgba(17,21,32,.95);border:1px solid rgba(0,229,255,.2);border-radius:16px;padding:16px;text-align:center}
+.card p{font-size:12px;color:var(--mt);margin-top:4px}
+.btn{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:12px;background:var(--gr);color:#fff;font-size:12px;font-weight:700}
+.skel{height:68px;border-radius:16px;background:rgba(255,255,255,.05)}
 
-        /* ========== EFECTO PRESIÓN Y ONDA (RIPPLE) ========== */
-        button, .channel-box, .fx {
-            transition-property: scale, transform, background-color, color, border-color, box-shadow, opacity;
-            transition-duration: 0.2s;
-            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        button:active, .channel-box:active, .fx:active {
-            scale: 0.95;
-        }
-        .ripple-wave {
-            position: absolute;
-            border-radius: 9999px;
-            background: rgba(0, 229, 255, 0.35);
-            transform: scale(0);
-            animation: ripple 0.6s ease-out forwards;
-            pointer-events: none;
-        }
-        @keyframes ripple {
-            to { transform: scale(1); opacity: 0; }
-        }
+/* Canales */
+.h2{font-size:18px;font-weight:800}
+.sub2{font-size:12px;color:var(--mt);margin-top:2px}
+#chgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ch{background:linear-gradient(145deg,#151A28,#0C0F17);border:1px solid var(--ln);border-radius:24px;padding:16px;text-align:center;cursor:pointer}
+.ch:active{border-color:rgba(0,229,255,.45)}
+.ch .e{width:48px;height:48px;border-radius:16px;background:rgba(59,130,246,.1);border:1px solid rgba(0,229,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 10px}
+.ch h3{font-size:12px;font-weight:800}
+.ch p{font-size:10.5px;color:var(--mt);margin-top:4px}
+.ex{display:flex;align-items:center;justify-content:space-between}
+.back{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(0,229,255,.2);color:var(--cy);font-size:12px;font-weight:600}
 
-        /* ========== ANIMACIONES BASE ========== */
-        @keyframes pulseDot {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.4); opacity: 0.4; }
-        }
-        .live-pulse {
-            animation: pulseDot 1.4s infinite ease-in-out;
-        }
+/* Flotantes */
+#fab{position:absolute;bottom:80px;right:16px;display:flex;flex-direction:column;gap:10px;z-index:20}
+#fab button{width:44px;height:44px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#ea580c);display:flex;align-items:center;justify-content:center;border:1px solid rgba(252,211,77,.3);color:#fff}
+#fab button:active{transform:scale(.95)}
 
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .reveal {
-            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-            animation-delay: calc(min(var(--i, 0), 10) * 55ms);
-        }
+/* Drawer */
+#bd{position:absolute;inset:0;background:rgba(0,0,0,.75);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+#bd.on{opacity:1;pointer-events:auto}
+#drawer{position:absolute;top:0;left:0;bottom:0;width:285px;background:#0B0E17;border-right:1px solid var(--ln);z-index:50;transform:translateX(-100%);transition:transform .25s ease-out;display:flex;flex-direction:column;justify-content:space-between}
+#drawer.on{transform:none}
+.dh{position:relative;padding:32px 24px 24px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#071929,#0A1322);border-bottom:1px solid var(--ln)}
+.dh .x{position:absolute;top:16px;right:16px;padding:6px;border-radius:50%;background:rgba(255,255,255,.05);color:var(--mt);display:flex}
+.fl{width:96px;height:96px;border-radius:50%;background:#060911;border:1px solid rgba(59,130,246,.25);display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 0 28px rgba(0,123,255,.35)}
+.fl svg{width:56px;height:56px}
+.dh h2{font-size:20px;font-weight:800;letter-spacing:.02em}
+.tag{font-size:11px;font-weight:500;color:var(--cy);background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.2);padding:2px 10px;border-radius:99px;margin-top:4px}
+nav{padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.ni{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:500;color:#cbd5e1;border:1px solid transparent;width:100%;text-align:left}
+.ni:active{background:rgba(255,255,255,.06)}
+.ni.on{background:rgba(37,99,235,.15);color:#67e8f9;border-color:rgba(59,130,246,.25);font-weight:600}
+.ni .ic{color:var(--mt)}
+.ni.on .ic{color:var(--cy)}
+.hr{height:1px;background:var(--ln);margin:8px}
+.ver{padding:16px;text-align:center;border-top:1px solid var(--ln);font:12px ui-monospace,monospace;color:#64748b}
 
-        #tab-inicio:not(.hidden), #tab-canales:not(.hidden), #tab-extra:not(.hidden) {
-            animation: fadeUp 0.35s ease-out both;
-        }
-
-        @keyframes overlayIn {
-            from { opacity: 0; backdrop-filter: blur(0); }
-            to   { opacity: 1; }
-        }
-        #search-overlay:not(.hidden) { animation: overlayIn 0.25s ease-out both; }
-        #search-overlay:not(.hidden) .search-box-wrap { animation: fadeUp 0.35s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-        /* Submenú de señales */
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .submenu:not(.hidden) { animation: slideDown 0.25s ease-out both; }
-        .submenu:not(.hidden) .signal-item {
-            animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-            animation-delay: calc(var(--s, 0) * 50ms);
-        }
-
-        /* Tarjetas de partido */
-        .match-card {
-            transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
-        }
-        .match-card:hover {
-            border-color: rgba(0, 229, 255, 0.35);
-            box-shadow: 0 10px 28px -14px rgba(0, 123, 255, 0.45);
-        }
-        .signal-item { position: relative; overflow: hidden; }
-        .signal-item:hover { translate: 4px 0; }
-
-        /* ========== CARRUSEL HERO ========== */
-        @keyframes kenBurns {
-            from { scale: 1; }
-            to   { scale: 1.08; }
-        }
-        .hero-slide.active img {
-            animation: kenBurns 6s ease-out both;
-        }
-        #hero-progress {
-            position: absolute;
-            left: 0; bottom: 0;
-            height: 3px;
-            width: 100%;
-            transform-origin: left;
-            background: linear-gradient(90deg, #007BFF, #00E5FF);
-            z-index: 11;
-            animation: heroProgress 4s linear forwards;
-        }
-        @keyframes heroProgress {
-            from { transform: scaleX(0); }
-            to   { transform: scaleX(1); }
-        }
-        #hero-wrap {
-            transition: box-shadow 0.4s;
-        }
-        #hero-wrap:hover {
-            box-shadow: 0 18px 45px -18px rgba(0, 123, 255, 0.55);
-        }
-
-        /* ========== NAVEGACIÓN INFERIOR ========== */
-        .nav-btn.nav-on {
-            background: linear-gradient(135deg, #007BFF 0%, #00B4D8 100%);
-            color: #ffffff;
-            box-shadow: 0 6px 18px -6px rgba(0, 123, 255, 0.65);
-        }
-
-        /* ========== CARGA (SKELETON) ========== */
-        .skeleton {
-            position: relative;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 1rem;
-            height: 68px;
-        }
-        .skeleton::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(100deg, transparent 20%, rgba(0, 229, 255, 0.08) 50%, transparent 80%);
-            transform: translateX(-100%);
-            animation: shimmer 1.3s infinite;
-        }
-        @keyframes shimmer {
-            to { transform: translateX(100%); }
-        }
-    </style>
+/* Overlays */
+.ov{position:absolute;inset:0;z-index:50;display:flex}
+#search{background:rgba(7,9,14,.98);padding:16px;flex-direction:column;gap:16px}
+.sbar{display:flex;gap:10px;align-items:center}
+.sbar input{flex:1;min-width:0;background:var(--cd);border:1px solid rgba(0,229,255,.25);border-radius:16px;padding:10px 16px;font-size:14px;color:#fff;outline:0}
+.sbar input:focus{border-color:var(--cy)}
+.sbar input::placeholder{color:#64748b}
+.sbar button{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12px;font-weight:700;color:var(--mt)}
+#sres{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:24px;scrollbar-width:none}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:16px;background:rgba(17,21,32,.95);border:1px solid var(--ln);cursor:pointer}
+.sr small{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--cy)}
+.sr b{display:block;font-size:14px}
+.modal{background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:24px;z-index:60}
+.mb{width:100%;max-width:330px;background:#121622;border:1px solid var(--ln);border-radius:24px;padding:20px}
+.mb.c{max-width:320px;text-align:center;border-color:rgba(0,229,255,.25)}
+.mb h3{font-size:18px;font-weight:800}
+.mh2{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12px;color:#cbd5e1;margin-bottom:12px}
+.opt input{accent-color:var(--cy);width:16px;height:16px}
+.opt em{font-style:normal;color:var(--cy);font-weight:600}
+.full{width:100%;margin-top:8px;padding:10px;border-radius:12px;background:var(--gr);color:#fff;font-size:12px;font-weight:600}
+.ball{font-size:30px;margin-bottom:12px}
+.mb.c p{font-size:12px;color:var(--mt);margin-top:6px}
+.two{display:flex;gap:10px;margin-top:20px}
+.two button{flex:1;padding:12px;border-radius:16px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid var(--ln)}
+.two button.p{background:var(--gr);border:0;color:#fff}
+#toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:70;background:rgba(17,21,32,.97);border:1px solid rgba(0,229,255,.35);padding:8px 16px;border-radius:99px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:92%}
+#toast .dot{background:var(--cy)}
+</style>
 </head>
-<body class="bg-[#040508] text-slate-100 flex justify-center items-center min-h-screen overflow-hidden select-none no-tap-highlight selection:bg-cyan-400 selection:text-black">
+<body>
 
-    <!-- Contenedor tipo Dispositivo Móvil -->
-    <div id="app-container" class="relative w-full sm:w-[400px] h-[100dvh] sm:h-[820px] bg-magma-bg sm:rounded-[38px] sm:border-[6px] sm:border-[#1E2230] shadow-2xl overflow-hidden flex flex-col">
+<!-- Iconos (sprite SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-cast" viewBox="0 0 24 24"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 12h20M2 7.5h5M2 16.5h5M17 7.5h5M17 16.5h5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
 
-        <!-- HEADER PRINCIPAL PELOTA LIBRE -->
-        <header id="app-header" class="px-4 py-3 flex items-center justify-between border-b border-white/5 bg-magma-surface/75 backdrop-blur-md z-20 shrink-0">
-            <div class="flex items-center gap-3">
-                <button onclick="toggleDrawer(true)" class="p-2 rounded-xl bg-white/5 hover:bg-blue-500/15 border border-white/5 hover:border-cyan-400/30 active:scale-95 transition text-slate-200" aria-label="Abrir menú">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-                <div class="flex items-center gap-2">
-                    <!-- Mini Logo SVG Llama -->
-                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                        <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24">
-                            <path d="M12 2C12 2 6 8.5 6 14C6 17.3137 8.68629 20 12 20C15.3137 20 18 17.3137 18 14C18 12.1 17.1 10.3 15.8 9C15.8 9 15.6 11.2 14.2 11.8C14.8 9.2 13.8 5.2 12 2Z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 id="header-title" class="font-display font-bold text-lg leading-none tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent">
-                            Pelota Libre
-                        </h1>
-                        <p id="today-date" class="text-[10px] text-cyan-400/80 font-medium mt-0.5"></p>
-                    </div>
-                </div>
-            </div>
+<div id="app">
 
-            <div class="flex items-center gap-1.5">
-                <button onclick="openSearchOverlay()" class="p-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-slate-300 hover:text-cyan-300" title="Buscar">
-                    <i data-lucide="search" class="w-5 h-5"></i>
-                </button>
-                <button onclick="showToast('Buscando dispositivos Chromecast / DLNA...')" class="p-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-slate-300 hover:text-cyan-300" title="Transmitir">
-                    <i data-lucide="cast" class="w-5 h-5"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- ÁREA PRINCIPAL DESPLAZABLE -->
-        <div id="scroll-area" class="flex-1 overflow-y-auto relative z-10 pb-24 no-scrollbar">
-
-            <!-- ================= PESTAÑA: INICIO (CARRUSEL + CANALES + AGENDA) ================= -->
-            <main id="tab-inicio" class="px-4 pt-3.5 space-y-6">
-
-                <!-- Carrusel destacado -->
-                <div id="hero-wrap" class="reveal relative rounded-3xl overflow-hidden border border-cyan-500/20 shadow-2xl h-48 group select-none">
-                    <div id="hero-carousel-track" class="flex h-full transition-transform duration-500 ease-out"></div>
-
-                    <button onclick="prevHeroSlide(event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md text-white/80 hover:text-white hover:bg-blue-600/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-20">
-                        <i class="fa-solid fa-chevron-left text-xs"></i>
-                    </button>
-                    <button onclick="nextHeroSlide(event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md text-white/80 hover:text-white hover:bg-blue-600/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-20">
-                        <i class="fa-solid fa-chevron-right text-xs"></i>
-                    </button>
-
-                    <div id="hero-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20"></div>
-                    <div id="hero-progress"></div>
-                </div>
-
-                <!-- Agenda Deportiva -->
-                <section class="space-y-3 reveal" style="--i:7">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-display font-bold text-white flex items-center gap-2">
-                            <span class="w-1.5 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-blue-600"></span>
-                            Agenda Deportiva
-                        </h2>
-                        <div class="flex gap-1.5">
-                            <button onclick="filterList('all', this)" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-sm transition">Todo</button>
-                            <button onclick="filterList('live', this)" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-magma-card border border-white/5 text-slate-400 transition">En Vivo</button>
-                        </div>
-                    </div>
-
-                    <p id="source-status" class="text-[10px] text-cyan-400/70 font-medium -mt-1"></p>
-                    <div id="matches-container" class="space-y-2.5"></div>
-                </section>
-
-            </main>
-
-            <!-- ================= PESTAÑA: TODOS LOS CANALES ================= -->
-            <main id="tab-canales" class="hidden px-4 pt-4 space-y-4">
-                <div>
-                    <h2 class="text-lg font-display font-extrabold text-white">Elige el canal que quieras ver:</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Selecciona cualquier señal para abrir el reproductor</p>
-                </div>
-
-                <div id="all-channels-grid" class="grid grid-cols-2 gap-3"></div>
-            </main>
-
-            <!-- ================= PESTAÑA: PELÍCULAS / SERIES (ACCESO RÁPIDO) ================= -->
-            <main id="tab-extra" class="hidden px-4 pt-4 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 id="extra-title" class="text-lg font-display font-extrabold text-white">Catálogo</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Contenido bajo demanda Pelota Libre</p>
-                    </div>
-                    <button onclick="switchSection('TV')" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-cyan-400 border border-cyan-500/20">
-                        Volver a TV
-                    </button>
-                </div>
-                <div class="glass-panel rounded-3xl p-6 text-center space-y-3 border border-cyan-500/20">
-                    <div class="w-14 h-14 rounded-2xl bg-blue-600/20 border border-cyan-400/30 flex items-center justify-center mx-auto text-cyan-400">
-                        <i data-lucide="sparkles" class="w-7 h-7"></i>
-                    </div>
-                    <h3 id="extra-card-title" class="font-display font-bold text-base text-white">Sección Lista</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">Conecta tu lista M3U o enlaces VOD en esta sección para reproducir contenido al instante.</p>
-                </div>
-            </main>
-
+  <header>
+    <div class="hl">
+      <button class="ib" onclick="toggleDrawer(true)" aria-label="Abrir menú"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2C12 2 6 8.5 6 14a6 6 0 0 0 12 0c0-1.9-.9-3.7-2.2-5 0 0-.2 2.2-1.6 2.8C14.8 9.2 13.8 5.2 12 2Z"/></svg></div>
+        <div>
+          <h1 id="header-title">Pelota Libre</h1>
+          <p id="today-date"></p>
         </div>
-
-        <!-- BOTONES FLOTANTES INFERIORES DERECHA -->
-        <div class="absolute bottom-20 right-4 flex flex-col gap-2.5 z-20">
-            <button onclick="switchSection('Películas')" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition border border-amber-300/30" title="Acceso rápido Películas">
-                <i data-lucide="clapperboard" class="w-5 h-5"></i>
-            </button>
-            <button onclick="switchSection('Series')" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition border border-amber-300/30" title="Acceso rápido Series">
-                <i data-lucide="film" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- MENÚ LATERAL DESLIZABLE (DRAWER)           -->
-        <!-- ========================================== -->
-        <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="absolute inset-0 bg-black/75 backdrop-blur-xs z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-        <aside id="navigation-drawer" class="absolute top-0 left-0 bottom-0 w-[285px] bg-[#0B0E17]/95 backdrop-blur-xl border-r border-white/10 z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between shadow-2xl">
-            
-            <!-- Cabecera del Drawer -->
-            <div>
-                <div class="relative pt-8 pb-6 px-6 flex flex-col items-center justify-center bg-gradient-to-b from-[#071929] via-[#0A1322] to-transparent border-b border-white/5">
-                    <button onclick="toggleDrawer(false)" class="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 text-slate-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-
-                    <!-- Contenedor Circular con Llama Azul Brillante -->
-                    <div class="w-24 h-24 rounded-full bg-[#060911] border border-blue-500/25 flex items-center justify-center shadow-inner relative mb-3.5 animate-float">
-                        <div class="absolute inset-0 rounded-full bg-blue-600/20 blur-xl"></div>
-                        <svg class="w-14 h-14 flame-glow relative z-10" viewBox="0 0 64 64" fill="none">
-                            <defs>
-                                <linearGradient id="magmaFlameGrad" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#38BDF8"/>
-                                    <stop offset="45%" stop-color="#007BFF"/>
-                                    <stop offset="100%" stop-color="#0044CC"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M31.5 6C31.5 6 16 23.5 16 38.5C16 48.165 23.1634 56 32 56C40.8366 56 48 48.165 48 38.5C48 33.2 45.8 28.4 42.4 24.8C42.4 24.8 41.8 30.8 38.2 32.4C39.8 25.4 36.8 14.5 31.5 6Z" fill="url(#magmaFlameGrad)"/>
-                            <path d="M31.8 26C31.8 26 24 34.5 24 41.5C24 46.1944 27.5817 50 32 50C36.4183 50 40 46.1944 40 41.5C40 38.9 38.8 36.5 37 34.8C37 34.8 36.6 37.8 34.8 38.6C35.6 35.2 34.2 30.2 31.8 26Z" fill="#7DD3FC" fill-opacity="0.45"/>
-                        </svg>
-                    </div>
-
-                    <h2 class="font-display font-extrabold text-xl tracking-wide text-white">Pelota Libre</h2>
-                    <span class="text-[11px] font-medium text-cyan-400/90 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded-full mt-1">EDICIÓN ULTRA</span>
-                </div>
-
-                <!-- Lista de Navegación Limpia -->
-                <nav class="px-3 py-4 space-y-1">
-                    <button onclick="switchSection('TV')" data-nav="TV" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-semibold bg-blue-600/15 text-cyan-300 border border-blue-500/25 transition">
-                        <i data-lucide="tv" class="w-5 h-5 text-cyan-400"></i>
-                        <span>TV en Vivo</span>
-                    </button>
-
-                    <button onclick="switchSection('Películas')" data-nav="Películas" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
-                        <i data-lucide="clapperboard" class="w-5 h-5 text-slate-400"></i>
-                        <span>Películas</span>
-                    </button>
-
-                    <button onclick="switchSection('Series')" data-nav="Series" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
-                        <i data-lucide="film" class="w-5 h-5 text-slate-400"></i>
-                        <span>Series</span>
-                    </button>
-
-                    <div class="my-2 border-t border-white/5 mx-2"></div>
-
-                    <button onclick="openModal('Ajustes')" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
-                        <i data-lucide="settings" class="w-5 h-5 text-slate-400"></i>
-                        <span>Ajustes</span>
-                    </button>
-
-                    <button onclick="showToast('Abriendo canal oficial de Telegram de Pelota Libre...')" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
-                        <i data-lucide="send" class="w-5 h-5 text-sky-400"></i>
-                        <span>Telegram</span>
-                    </button>
-                </nav>
-            </div>
-
-            <!-- Footer Versión -->
-            <div class="py-4 text-center border-t border-white/5">
-                <p class="text-xs font-mono text-slate-500">v2.0.0 • Pelota Libre</p>
-            </div>
-        </aside>
-
-        <!-- ========================================== -->
-        <!-- OVERLAY DE BÚSQUEDA GLOBAL                 -->
-        <!-- ========================================== -->
-        <div id="search-overlay" class="absolute inset-0 z-50 hidden bg-[#07090E]/95 backdrop-blur-xl p-4 flex flex-col">
-            <div class="search-box-wrap space-y-4 flex-1 flex flex-col overflow-hidden">
-                <div class="flex items-center gap-2.5 pt-1">
-                    <div class="relative flex-grow">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 text-xs"></i>
-                        <input id="global-search-input" oninput="handleGlobalSearch()" type="text" placeholder="Buscar partido, equipo o canal..." class="w-full bg-magma-card border border-cyan-500/25 focus:border-cyan-400 rounded-2xl py-2.5 pl-10 pr-4 text-sm text-white outline-none placeholder-slate-500">
-                    </div>
-                    <button onclick="closeSearchOverlay()" class="text-xs font-bold text-slate-400 hover:text-white px-2.5 py-2 rounded-xl bg-white/5">Cerrar</button>
-                </div>
-                <div id="search-results" class="space-y-2.5 overflow-y-auto no-scrollbar pb-6 flex-1"></div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- MODAL DE SALIDA                            -->
-        <!-- ========================================== -->
-        <div id="exit-modal" class="absolute inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-6">
-            <div class="glass-panel w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl border border-cyan-500/25">
-                <div class="w-14 h-14 mx-auto rounded-full bg-blue-500/15 border border-cyan-400/30 flex items-center justify-center mb-4 shadow-lg shadow-blue-500/20">
-                    <i class="fa-solid fa-futbol text-cyan-400 text-2xl animate-spin" style="animation-duration: 6s;"></i>
-                </div>
-                <h3 class="text-lg font-display font-extrabold text-white">¿Salir de Pelota Libre?</h3>
-                <p class="text-xs text-slate-400 mt-1.5">Hay partidos en vivo, no te los pierdas.</p>
-                <div class="flex gap-2.5 mt-5">
-                    <button onclick="cerrarSalir()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-bold active:scale-95 transition shadow-lg shadow-blue-600/30">Quedarme</button>
-                    <button onclick="confirmarSalir()" class="flex-1 py-3 rounded-2xl bg-white/10 border border-white/10 text-slate-200 text-sm font-bold active:scale-95 transition hover:bg-white/15">Salir</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- MODAL DE AJUSTES                           -->
-        <!-- ========================================== -->
-        <div id="info-modal" class="absolute inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-5">
-            <div class="bg-[#121622] border border-white/10 rounded-3xl w-full max-w-[330px] p-5 shadow-2xl">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 id="modal-title" class="font-display font-bold text-lg text-white">Ajustes</h3>
-                    <button onclick="closeModal()" class="p-1.5 rounded-full bg-white/5 text-slate-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <div id="modal-body" class="space-y-3 text-xs text-slate-300">
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-white/5">
-                        <span>Aceleración por Hardware</span>
-                        <input type="checkbox" checked class="accent-cyan-400 w-4 h-4">
-                    </div>
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-white/5">
-                        <span>Búfer Adaptativo (Anti-cortes)</span>
-                        <input type="checkbox" checked class="accent-cyan-400 w-4 h-4">
-                    </div>
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-white/5">
-                        <span>Reproductor Externo</span>
-                        <span class="text-cyan-400 font-semibold">ExoPlayer Pro</span>
-                    </div>
-                </div>
-                <button onclick="closeModal()" class="w-full mt-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-xs shadow-lg shadow-blue-600/25">
-                    Guardar y Cerrar
-                </button>
-            </div>
-        </div>
-
-        <!-- NOTIFICACIÓN TOAST -->
-        <div id="toast-msg" class="absolute top-16 left-1/2 -translate-x-1/2 z-50 hidden glass-panel px-4 py-2 rounded-full text-xs font-semibold text-white shadow-xl border border-cyan-400/35 flex items-center gap-2 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 live-pulse"></span>
-            <span id="toast-text">Abriendo señal...</span>
-        </div>
-
+      </div>
     </div>
+    <div class="hl" style="gap:6px">
+      <button class="ib" style="background:none" onclick="openSearch()" title="Buscar"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="ib" style="background:none" onclick="showToast('Buscando dispositivos Chromecast / DLNA...')" title="Transmitir"><svg class="ic"><use href="#i-cast"/></svg></button>
+    </div>
+  </header>
 
-    <script>
-        // Inicializar Iconos Lucide
-        lucide.createIcons();
+  <div id="scroll">
 
-        /* ========== FIX WEBVIEW ========== */
-        document.addEventListener('click', function (e) {
-            const a = e.target.closest('a[href]');
-            if (!a) return;
-            const href = a.getAttribute('href');
-            if (!href || href === '#' || href.startsWith('javascript:')) return;
-            if (a.getAttribute('target') === '_blank') {
-                e.preventDefault();
-                window.location.href = a.href;
-            }
-        });
+    <!-- INICIO -->
+    <main id="tab-inicio">
+      <div id="hero">
+        <div id="track"></div>
+        <div id="dots"></div>
+      </div>
 
-        /* ========== EFECTO ONDA (RIPPLE) EN BOTONES Y TARJETAS ========== */
-        document.addEventListener('pointerdown', function (e) {
-            const el = e.target.closest('button, .channel-box, .fx');
-            if (!el) return;
+      <section>
+        <div class="row">
+          <h2 class="sec-t">Agenda Deportiva</h2>
+          <div class="pills">
+            <button class="pill on" onclick="filterList('all',this)">Todo</button>
+            <button class="pill" onclick="filterList('live',this)">En Vivo</button>
+          </div>
+        </div>
+        <p id="source-status"></p>
+        <div id="matches"></div>
+      </section>
+    </main>
 
-            if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-            el.style.overflow = 'hidden';
+    <!-- CANALES -->
+    <main id="tab-canales" class="hidden">
+      <div>
+        <h2 class="h2">Elige el canal que quieras ver:</h2>
+        <p class="sub2">Selecciona cualquier señal para abrir el reproductor</p>
+      </div>
+      <div id="chgrid"></div>
+    </main>
 
-            const rect = el.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height) * 2;
-            const wave = document.createElement('span');
-            wave.className = 'ripple-wave';
-            wave.style.width = wave.style.height = size + 'px';
-            wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
-            wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
-            el.appendChild(wave);
-            wave.addEventListener('animationend', () => wave.remove());
-        }, { passive: true });
+    <!-- PELÍCULAS / SERIES -->
+    <main id="tab-extra" class="hidden">
+      <div class="ex">
+        <div>
+          <h2 id="extra-title" class="h2">Catálogo</h2>
+          <p class="sub2">Contenido bajo demanda Pelota Libre</p>
+        </div>
+        <button class="back" onclick="switchSection('TV')">Volver a TV</button>
+      </div>
+      <div class="card" style="padding:24px">
+        <h3 id="extra-card-title" style="font-size:16px">Sección Lista</h3>
+        <p style="line-height:1.5">Conecta tu lista M3U o enlaces VOD en esta sección para reproducir contenido al instante.</p>
+      </div>
+    </main>
 
-        // Fecha de hoy automática
-        document.getElementById('today-date').textContent =
-            new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  </div>
 
-        /* ========== DATOS CARRUSEL HERO ========== */
-        const heroEvents = [
-            {
-                title: 'PSG vs Roma',
-                subtitle: 'Jornada 5 • Disney 7 HD',
-                badge: 'HOY 15:00',
-                league: 'UEFA Champions League 🇪🇺',
-                scoreOrTime: 'Comienza en breve',
-                image: 'https://sportal365images.com/process/smp-images-production/record.mx/24112026/a29b198d-5cae-46c7-b4f9-a0b8b7e97bba.jpg',
-                url: 'https://streamx723.sbs/global1.php?channel=disney7'
-            },
-            {
-                title: 'Club Brugge vs Liverpool',
-                subtitle: 'Jornada 5 • TNT 2 UK (DRM)',
-                badge: 'HOY 15:00',
-                league: 'UEFA Champions League 🇪🇺',
-                scoreOrTime: 'Comienza en breve',
-                image: 'https://sportal365images.com/process/smp-images-production/record.mx/25112026/d09e521a-128b-470f-bb42-0acf1fbf31a3.jpg?operations=autocrop(960:540)&format=webp',
-                url: 'https://streamx723.sbs/channel/tnt2uk.html'
-            },
-            {
-                title: 'Sporting CP vs Manchester United',
-                subtitle: 'Jornada 5 • Disney 9 HD',
-                badge: 'HOY 15:00',
-                league: 'UEFA Champions League 🇪🇺',
-                scoreOrTime: 'Comienza en breve',
-                image: 'https://sportal365images.com/process/smp-images-production/record.mx/25112026/c320e4b5-38ff-4d98-a785-d10d98ddd7f8.jpg',
-                url: 'https://streamx723.sbs/global1.php?channel=disney9'
-            }
-        ];
+  <div id="fab">
+    <button onclick="switchSection('Películas')" title="Películas"><svg class="ic"><use href="#i-video"/></svg></button>
+    <button onclick="switchSection('Series')" title="Series"><svg class="ic"><use href="#i-film"/></svg></button>
+  </div>
 
-        /* ========== EVENTOS (varias fuentes, con respaldo) ========== */
-        const EVENTS_SOURCES = [
-            { name: 'todo-pelota', url: 'https://todo-pelota.st/eventos.js?v=29927656' },
-            { name: 'respaldo',    url: 'https://televiax.alwaysdata.net/susen/eventos_diarios.json' }
-        ];
-        let matches = [];
-        let currentMatchFilter = 'all';
+  <!-- Drawer -->
+  <div id="bd" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer">
+    <div>
+      <div class="dh">
+        <button class="x" onclick="toggleDrawer(false)" aria-label="Cerrar"><svg class="ic sm"><use href="#i-x"/></svg></button>
+        <div class="fl">
+          <svg viewBox="0 0 64 64" fill="none">
+            <defs><linearGradient id="fg" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38BDF8"/><stop offset=".45" stop-color="#007BFF"/><stop offset="1" stop-color="#0044CC"/></linearGradient></defs>
+            <path d="M31.5 6C31.5 6 16 23.5 16 38.5C16 48.165 23.16 56 32 56C40.84 56 48 48.165 48 38.5C48 33.2 45.8 28.4 42.4 24.8C42.4 24.8 41.8 30.8 38.2 32.4C39.8 25.4 36.8 14.5 31.5 6Z" fill="url(#fg)"/>
+            <path d="M31.8 26C31.8 26 24 34.5 24 41.5C24 46.19 27.58 50 32 50C36.42 50 40 46.19 40 41.5C40 38.9 38.8 36.5 37 34.8C37 34.8 36.6 37.8 34.8 38.6C35.6 35.2 34.2 30.2 31.8 26Z" fill="#7DD3FC" fill-opacity=".45"/>
+          </svg>
+        </div>
+        <h2>Pelota Libre</h2>
+        <span class="tag">EDICIÓN ULTRA</span>
+      </div>
+      <nav>
+        <button class="ni on" data-nav="TV" onclick="switchSection('TV')"><svg class="ic"><use href="#i-tv"/></svg>TV en Vivo</button>
+        <button class="ni" data-nav="Canales" onclick="switchSection('Canales')"><svg class="ic"><use href="#i-grid"/></svg>Canales</button>
+        <button class="ni" data-nav="Películas" onclick="switchSection('Películas')"><svg class="ic"><use href="#i-video"/></svg>Películas</button>
+        <button class="ni" data-nav="Series" onclick="switchSection('Series')"><svg class="ic"><use href="#i-film"/></svg>Series</button>
+        <div class="hr"></div>
+        <button class="ni" onclick="openModal('Ajustes')"><svg class="ic"><use href="#i-set"/></svg>Ajustes</button>
+        <button class="ni" onclick="showToast('Abriendo canal oficial de Telegram de Pelota Libre...')"><svg class="ic" style="color:#38bdf8"><use href="#i-send"/></svg>Telegram</button>
+      </nav>
+    </div>
+    <div class="ver">v2.0.0 • Pelota Libre</div>
+  </aside>
 
-        const K = {
-            title:  ['title', 'titulo', 'evento', 'partido', 'match', 'event', 'name', 'nombre'],
-            home:   ['local', 'home', 'equipo1', 'equipo_local', 'team1', 'teamA'],
-            away:   ['visitante', 'away', 'equipo2', 'equipo_visitante', 'team2', 'teamB'],
-            time:   ['time', 'hora', 'hour', 'horario', 'start', 'fecha_hora', 'date', 'fecha'],
-            league: ['league', 'liga', 'competicion', 'competencia', 'torneo', 'campeonato', 'categoria', 'category'],
-            chans:  ['canales', 'channels', 'links', 'streams', 'opciones', 'servidores', 'servers', 'senales', 'fuentes'],
-            cname:  ['canal', 'nombre', 'name', 'title', 'channel', 'label'],
-            curl:   ['url', 'link', 'src', 'href', 'iframe', 'embed'],
-            live:   ['live', 'envivo', 'en_vivo', 'status', 'estado']
-        };
-        const hasAny = (o, keys) => keys.some(k => o[k] != null && o[k] !== '');
-        const pick = (o, keys, d = '') => {
-            for (const k of keys) if (o[k] != null && o[k] !== '') return o[k];
-            return d;
-        };
+  <!-- Búsqueda -->
+  <div id="search" class="ov hidden">
+    <div class="sbar">
+      <input id="sq" type="text" placeholder="Buscar partido, equipo o canal..." oninput="debouncedSearch()">
+      <button onclick="closeSearch()">Cerrar</button>
+    </div>
+    <div id="sres"></div>
+  </div>
 
-        function splitMatchTitle(title) {
-            const parts = String(title || '').split(/\s+vs\.?\s+/i);
-            return {
-                teamA: (parts[0] || 'Por definir').trim(),
-                teamB: (parts[1] || 'Por definir').trim()
-            };
-        }
+  <!-- Salir -->
+  <div id="exit-modal" class="ov modal hidden">
+    <div class="mb c">
+      <div class="ball">⚽</div>
+      <h3>¿Salir de Pelota Libre?</h3>
+      <p>Hay partidos en vivo, no te los pierdas.</p>
+      <div class="two">
+        <button class="p" onclick="cerrarSalir()">Quedarme</button>
+        <button onclick="confirmarSalir()">Salir</button>
+      </div>
+    </div>
+  </div>
 
-        function formatTime(v) {
-            if (v == null || v === '') return '';
-            const fmt = d => d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
-            if (typeof v === 'number') return fmt(new Date(v < 1e12 ? v * 1000 : v));
-            const s = String(v).trim();
-            if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-                const d = new Date(s);
-                if (!isNaN(d)) return fmt(d);
-            }
-            return s;
-        }
+  <!-- Ajustes -->
+  <div id="info-modal" class="ov modal hidden">
+    <div class="mb">
+      <div class="mh2">
+        <h3 id="modal-title">Ajustes</h3>
+        <button class="ib" onclick="closeModal()" aria-label="Cerrar"><svg class="ic sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="opt"><span>Aceleración por Hardware</span><input type="checkbox" checked></div>
+      <div class="opt"><span>Búfer Adaptativo (Anti-cortes)</span><input type="checkbox" checked></div>
+      <div class="opt"><span>Reproductor Externo</span><em>ExoPlayer Pro</em></div>
+      <button class="full" onclick="closeModal()">Guardar y Cerrar</button>
+    </div>
+  </div>
 
-        function matchBracket(t, i) {
-            let depth = 0, str = null;
-            for (let k = i; k < t.length; k++) {
-                const c = t[k];
-                if (str) { if (c === '\\') k++; else if (c === str) str = null; continue; }
-                if (c === '"' || c === "'" || c === '`') { str = c; continue; }
-                if (c === '/' && t[k + 1] === '/') { k = t.indexOf('\n', k); if (k < 0) return -1; continue; }
-                if (c === '/' && t[k + 1] === '*') { k = t.indexOf('*/', k + 2); if (k < 0) return -1; k++; continue; }
-                if (c === '[' || c === '{') depth++;
-                else if (c === ']' || c === '}') { depth--; if (depth === 0) return k; }
-            }
-            return -1;
-        }
+  <div id="toast" class="hidden"><span class="dot"></span><span id="toast-text"></span></div>
 
-        function parseEventsText(text) {
-            const t = String(text || '').replace(/^\uFEFF/, '').trim();
-            try { return JSON.parse(t); } catch (e) {}
+</div>
 
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+
+$('today-date').textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/* ========== WEBVIEW FIX ========== */
+document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    if (!h || h === '#' || h.startsWith('javascript:')) return;
+    if (a.getAttribute('target') === '_blank') { e.preventDefault(); location.href = a.href; }
+});
+
+/* ========== CARRUSEL ========== */
+const heroEvents = [
+    { title: 'PSG vs Roma', subtitle: 'Jornada 5 • Disney 7 HD', badge: 'HOY 15:00', league: 'UEFA Champions League 🇪🇺', scoreOrTime: 'Comienza en breve',
+      image: 'https://sportal365images.com/process/smp-images-production/record.mx/24112026/a29b198d-5cae-46c7-b4f9-a0b8b7e97bba.jpg',
+      url: 'https://streamx723.sbs/global1.php?channel=disney7' },
+    { title: 'Club Brugge vs Liverpool', subtitle: 'Jornada 5 • TNT 2 UK (DRM)', badge: 'HOY 15:00', league: 'UEFA Champions League 🇪🇺', scoreOrTime: 'Comienza en breve',
+      image: 'https://sportal365images.com/process/smp-images-production/record.mx/25112026/d09e521a-128b-470f-bb42-0acf1fbf31a3.jpg?operations=autocrop(960:540)&format=webp',
+      url: 'https://streamx723.sbs/channel/tnt2uk.html' },
+    { title: 'Sporting CP vs Manchester United', subtitle: 'Jornada 5 • Disney 9 HD', badge: 'HOY 15:00', league: 'UEFA Champions League 🇪🇺', scoreOrTime: 'Comienza en breve',
+      image: 'https://sportal365images.com/process/smp-images-production/record.mx/25112026/c320e4b5-38ff-4d98-a785-d10d98ddd7f8.jpg',
+      url: 'https://streamx723.sbs/global1.php?channel=disney9' }
+];
+let heroIdx = 0, heroTimer;
+
+function initHero() {
+    $('track').innerHTML = heroEvents.map((ev, i) => `
+        <a class="slide" href="${esc(ev.url || '#')}" ${ev.url ? '' : `onclick="event.preventDefault();showToast('Asigna una URL para: ${esc(ev.title)}')"`}>
+            <img src="${esc(ev.image)}" alt="${esc(ev.title)}" ${i ? 'loading="lazy"' : ''} decoding="async" onerror="this.remove()">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="badge"><span class="dot"></span>${esc(ev.badge)}</span>
+                <span class="lg">${esc(ev.league)}</span>
+            </div>
+            <div class="bt">
+                <div>
+                    <p class="st">${esc(ev.scoreOrTime)}</p>
+                    <h2>${esc(ev.title)}</h2>
+                    <p class="sb">${esc(ev.subtitle)}</p>
+                </div>
+                <span class="pb">${ic('play', 'sm')}</span>
+            </div>
+        </a>`).join('');
+    $('dots').innerHTML = heroEvents.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+    startHero();
+}
+function showHero(i) {
+    heroIdx = (i + heroEvents.length) % heroEvents.length;
+    $('track').style.transform = `translateX(-${heroIdx * 100}%)`;
+    [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === heroIdx));
+}
+function startHero() { clearInterval(heroTimer); heroTimer = setInterval(() => showHero(heroIdx + 1), 4000); }
+document.addEventListener('visibilitychange', () => document.hidden ? clearInterval(heroTimer) : startHero());
+(function () {
+    const w = $('hero'); let x0 = 0;
+    w.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    w.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 40) { showHero(heroIdx + (dx < 0 ? 1 : -1)); startHero(); }
+    }, { passive: true });
+})();
+
+/* ========== EVENTOS ========== */
+const EVENTS_SOURCES = [
+    { name: 'todo-pelota', url: 'https://todo-pelota.st/eventos.js?v=29927656' },
+    { name: 'respaldo',    url: 'https://televiax.alwaysdata.net/susen/eventos_diarios.json' }
+];
+let matches = [], matchFilter = 'all';
+
+const K = {
+    title:  ['title','titulo','evento','partido','match','event','name','nombre'],
+    home:   ['local','home','equipo1','equipo_local','team1','teamA'],
+    away:   ['visitante','away','equipo2','equipo_visitante','team2','teamB'],
+    time:   ['time','hora','hour','horario','start','fecha_hora','date','fecha'],
+    league: ['league','liga','competicion','competencia','torneo','campeonato','categoria','category'],
+    chans:  ['canales','channels','links','streams','opciones','servidores','servers','senales','fuentes'],
+    cname:  ['canal','nombre','name','title','channel','label'],
+    curl:   ['url','link','src','href','iframe','embed'],
+    live:   ['live','envivo','en_vivo','status','estado']
+};
+const hasAny = (o, ks) => ks.some(k => o[k] != null && o[k] !== '');
+const pick = (o, ks, d = '') => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return d; };
+
+function splitTitle(t) {
+    const p = String(t || '').split(/\s+vs\.?\s+/i);
+    return { teamA: (p[0] || 'Por definir').trim(), teamB: (p[1] || 'Por definir').trim() };
+}
+function formatTime(v) {
+    if (v == null || v === '') return '';
+    const f = d => d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+    if (typeof v === 'number') return f(new Date(v < 1e12 ? v * 1000 : v));
+    const s = String(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) { const d = new Date(s); if (!isNaN(d)) return f(d); }
+    return s;
+}
+function matchBracket(t, i) {
+    let depth = 0, str = null;
+    for (let k = i; k < t.length; k++) {
+        const c = t[k];
+        if (str) { if (c === '\\') k++; else if (c === str) str = null; continue; }
+        if (c === '"' || c === "'" || c === '`') { str = c; continue; }
+        if (c === '/' && t[k + 1] === '/') { k = t.indexOf('\n', k); if (k < 0) return -1; continue; }
+        if (c === '/' && t[k + 1] === '*') { k = t.indexOf('*/', k + 2); if (k < 0) return -1; k++; continue; }
+        if (c === '[' || c === '{') depth++;
+        else if (c === ']' || c === '}') { depth--; if (depth === 0) return k; }
+    }
+    return -1;
+}
+function parseEventsText(text) {
+    const t = String(text || '').replace(/^\uFEFF/, '').trim();
+    try { return JSON.parse(t); } catch (e) {}
+    const found = {}, re = /(?:(?:const|let|var)\s+)?(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?=[\[{])/g;
+    let m;
+    while ((m = re.exec(t))) {
+        const start = re.lastIndex, end = matchBracket(t, start);
+        if (end < 0) continue;
+        const src = t.slice(start, end + 1);
+        re.lastIndex = end + 1;
+        try { found[m[1] + '_' + start] = JSON.parse(src); continue; } catch (e) {}
+        try { found[m[1] + '_' + start] = new Function('return (' + src + ')')(); } catch (e) {}
+    }
+    return found;
+}
+function loadViaScript(url) {
+    return new Promise((res, rej) => {
+        const before = new Set(Object.keys(window)), sc = document.createElement('script');
+        sc.src = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+        sc.onload = () => {
             const found = {};
-            const re = /(?:(?:const|let|var)\s+)?(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?=[\[{])/g;
-            let m;
-            while ((m = re.exec(t))) {
-                const start = re.lastIndex;
-                const end = matchBracket(t, start);
-                if (end < 0) continue;
-                const src = t.slice(start, end + 1);
-                re.lastIndex = end + 1;
-                try { found[m[1] + '_' + start] = JSON.parse(src); continue; } catch (e) {}
-                try { found[m[1] + '_' + start] = new Function('return (' + src + ')')(); } catch (e) {}
-            }
-            return found;
-        }
-
-        function loadViaScript(url) {
-            return new Promise((resolve, reject) => {
-                const before = new Set(Object.keys(window));
-                const sc = document.createElement('script');
-                sc.src = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
-                sc.onload = () => {
-                    const found = {};
-                    Object.keys(window).forEach(k => { if (!before.has(k)) found[k] = window[k]; });
-                    sc.remove();
-                    resolve(found);
-                };
-                sc.onerror = () => reject(new Error('No se pudo cargar el script'));
-                document.head.appendChild(sc);
-            });
-        }
-
-        async function fetchText(url) {
-            const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.text();
-        }
-
-        function looksLikeEvent(o) {
-            const hasName = hasAny(o, K.title) || (hasAny(o, K.home) && hasAny(o, K.away));
-            const hasMeta = hasAny(o, K.time) || hasAny(o, K.league) || hasAny(o, K.chans);
-            return hasName && hasMeta;
-        }
-
-        function collectEvents(data) {
-            const events = [], seen = new WeakSet();
-            (function walk(v, depth) {
-                if (!v || typeof v !== 'object' || depth > 4 || seen.has(v)) return;
-                seen.add(v);
-                if (Array.isArray(v)) {
-                    const evs = v.filter(x => x && typeof x === 'object' && !Array.isArray(x) && looksLikeEvent(x));
-                    if (evs.length) { events.push(...evs); return; }
-                    v.forEach(x => walk(x, depth + 1));
-                } else {
-                    Object.values(v).forEach(x => walk(x, depth + 1));
-                }
-            })(data, 0);
-            return events;
-        }
-
-        function normalizeEvents(list) {
-            const unique = new Set();
-            const result = [];
-
-            list.forEach(ev => {
-                let teamA = pick(ev, K.home), teamB = pick(ev, K.away);
-                const title = pick(ev, K.title);
-                if (!teamA && !teamB) ({ teamA, teamB } = splitMatchTitle(title));
-
-                const time = formatTime(pick(ev, K.time));
-                const league = String(pick(ev, K.league, 'Evento deportivo'));
-                const key = [teamA, teamB, time, league].join('|');
-                if (unique.has(key)) return;
-                unique.add(key);
-
-                const raw = pick(ev, K.chans, []);
-                const chList = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
-                const signals = chList
-                    .map(ch => (typeof ch === 'string' ? { url: ch } : ch || {}))
-                    .map((ch, i) => ({
-                        name: `Señal ${i + 1} • ${String(pick(ch, K.cname, 'Canal'))}`,
-                        lang: '',
-                        quality: '',
-                        url: String(pick(ch, K.curl, ''))
-                    }))
-                    .filter(sig => sig.url);
-
-                const lv = pick(ev, K.live, '');
-                result.push({
-                    id: result.length + 1,
-                    live: lv === true || lv === 1 || lv === '1' || /vivo|live/i.test(String(lv)),
-                    time,
-                    league,
-                    teamA: String(teamA || 'Por definir'),
-                    teamB: String(teamB || 'Por definir'),
-                    flag: '',
-                    icon: String(pick(ev, ['icon', 'logo', 'img'])),
-                    signals
-                });
-            });
-            return result;
-        }
-
-        async function loadEventsFrom(url) {
-            let data;
-            try {
-                data = parseEventsText(await fetchText(url));
-            } catch (e) {
-                data = await loadViaScript(url);
-            }
-            return normalizeEvents(collectEvents(data));
-        }
-
-        async function loadRemoteMatches() {
-            const container = document.getElementById('matches-container');
-            const status = document.getElementById('source-status');
-            container.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-            status.textContent = '';
-
-            for (const source of EVENTS_SOURCES) {
-                try {
-                    const list = await loadEventsFrom(source.url);
-                    if (!list.length) throw new Error('La fuente no devolvió eventos');
-
-                    matches = list;
-                    status.textContent = `Fuente: ${source.name} • ${list.length} eventos`;
-                    renderMatches(currentMatchFilter === 'live' ? matches.filter(m => m.live) : matches);
-
-                    const searchInput = document.getElementById('global-search-input');
-                    if (searchInput && searchInput.value.trim()) handleGlobalSearch();
-                    return;
-                } catch (error) {
-                    console.error(`Fuente "${source.name}" falló:`, error);
-                }
-            }
-
-            matches = [];
-            container.innerHTML = `
-                <div class="glass-panel rounded-2xl p-4 text-center reveal">
-                    <p class="text-sm font-bold text-white">No se pudo cargar la agenda</p>
-                    <p class="text-xs text-slate-400 mt-1">Comprueba tu conexión e inténtalo de nuevo.</p>
-                    <button onclick="loadRemoteMatches()" class="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30">Reintentar</button>
-                </div>`;
-        }
-
-        /* ========== CANALES EN VIVO ========== */
-        const channels = [
-            { name: 'MULTI-CAM',        desc: '4 Cámaras en Vivo',        icon: 'fa-table-cells-large', color: 'text-cyan-400',    multi: true,  url: '' },
-            { name: 'PRIMERA NACIONAL', desc: 'Fútbol Argentino',         icon: 'fa-futbol',            color: 'text-emerald-400', multi: false, url: '' },
-            { name: 'COMUNIDAD VIP',    desc: 'Watch Party Discord',      icon: 'fa-brands fa-discord', color: 'text-blue-400',    multi: false, url: '' },
-            { name: 'ZONA ANIME Z',     desc: 'Transmisión 24/7',         icon: 'fa-bolt',              color: 'text-cyan-300',    multi: false, url: '' },
-            { name: 'WIN SPORTS +',     desc: 'Fútbol Colombiano',        icon: 'fa-trophy',            color: 'text-amber-400',   multi: false, url: 'https://streamx723.sbs/global1.php?channel=winplus' },
-            { name: 'ESPN PREMIUM',     desc: 'Deportes Internacionales', icon: 'fa-tv',                color: 'text-rose-400',    multi: false, url: 'https://streamx723.sbs/global1.php?channel=espnpremium' }
-        ];
-
-        /* ========== CARRUSEL ========== */
-        let currentHeroIndex = 0;
-        let heroAutoInterval;
-
-        function initHeroCarousel() {
-            const track = document.getElementById('hero-carousel-track');
-            const dots = document.getElementById('hero-dots');
-
-            track.innerHTML = heroEvents.map((ev, i) => `
-                <a href="${ev.url || '#'}" ${ev.url ? '' : `onclick="event.preventDefault(); showToast('Asigna una URL para: ${ev.title}')"`}
-                   class="hero-slide ${i === 0 ? 'active' : ''} min-w-full h-full relative cursor-pointer flex flex-col justify-between p-4 block overflow-hidden">
-                    <img src="${ev.image}"
-                         onerror="this.src='https://placehold.co/900x500/071929/00E5FF?text=Pelota+Libre+En+Vivo'"
-                         alt="${ev.title}"
-                         class="absolute inset-0 w-full h-full object-cover object-center">
-
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#07090E] via-[#07090E]/55 to-black/25"></div>
-
-                    <div class="relative z-10 flex items-center justify-between">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold tracking-wide shadow-lg">
-                            <span class="w-1.5 h-1.5 rounded-full bg-white live-pulse"></span> ${ev.badge}
-                        </span>
-                        <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-semibold text-cyan-200 border border-cyan-500/20">
-                            ${ev.league}
-                        </span>
-                    </div>
-
-                    <div class="relative z-10 pb-2.5 flex items-end justify-between gap-3">
-                        <div>
-                            <p class="text-[11px] font-bold text-cyan-400 mb-0.5">${ev.scoreOrTime}</p>
-                            <h2 class="text-base font-display font-extrabold text-white leading-tight drop-shadow">${ev.title}</h2>
-                            <p class="text-[11px] text-slate-300 mt-0.5">${ev.subtitle}</p>
-                        </div>
-                        <span class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-400 text-white flex items-center justify-center shadow-lg shadow-blue-500/40 group-hover:scale-105 transition">
-                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
-                        </span>
-                    </div>
-                </a>
-            `).join('');
-
-            dots.innerHTML = heroEvents.map((_, idx) => `
-                <button onclick="goToHeroSlide(${idx}, event)"
-                        class="hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-5 bg-cyan-400' : 'w-1.5 bg-white/40'}">
-                </button>
-            `).join('');
-
-            startHeroAutoPlay();
-        }
-
-        function restartHeroProgress() {
-            const bar = document.getElementById('hero-progress');
-            if (!bar) return;
-            bar.style.animation = 'none';
-            void bar.offsetWidth;
-            bar.style.animation = '';
-        }
-
-        function updateHeroSlide() {
-            const track = document.getElementById('hero-carousel-track');
-            track.style.transform = `translateX(-${currentHeroIndex * 100}%)`;
-            document.querySelectorAll('.hero-slide').forEach((s, idx) => {
-                s.classList.toggle('active', idx === currentHeroIndex);
-            });
-            document.querySelectorAll('.hero-dot').forEach((dot, idx) => {
-                dot.className = `hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === currentHeroIndex ? 'w-5 bg-cyan-400' : 'w-1.5 bg-white/40'}`;
-            });
-            restartHeroProgress();
-        }
-
-        function nextHeroSlide(e) {
-            if (e) e.stopPropagation();
-            currentHeroIndex = (currentHeroIndex + 1) % heroEvents.length;
-            updateHeroSlide();
-            resetHeroAutoPlay();
-        }
-
-        function prevHeroSlide(e) {
-            if (e) e.stopPropagation();
-            currentHeroIndex = (currentHeroIndex - 1 + heroEvents.length) % heroEvents.length;
-            updateHeroSlide();
-            resetHeroAutoPlay();
-        }
-
-        function goToHeroSlide(index, e) {
-            if (e) e.stopPropagation();
-            currentHeroIndex = index;
-            updateHeroSlide();
-            resetHeroAutoPlay();
-        }
-
-        function startHeroAutoPlay() {
-            heroAutoInterval = setInterval(() => {
-                currentHeroIndex = (currentHeroIndex + 1) % heroEvents.length;
-                updateHeroSlide();
-            }, 4000);
-        }
-
-        function resetHeroAutoPlay() {
-            clearInterval(heroAutoInterval);
-            startHeroAutoPlay();
-        }
-
-        (function enableHeroSwipe() {
-            const wrap = document.getElementById('hero-wrap');
-            let startX = 0;
-            wrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-            wrap.addEventListener('touchend', e => {
-                const dx = e.changedTouches[0].clientX - startX;
-                if (Math.abs(dx) > 40) dx < 0 ? nextHeroSlide() : prevHeroSlide();
-            }, { passive: true });
-        })();
-
-        /* ========== AGENDA ========== */
-        function renderMatches(items) {
-            const container = document.getElementById('matches-container');
-            container.innerHTML = items.map((m, idx) => `
-                <div class="match-card reveal glass-panel rounded-2xl overflow-hidden border border-white/5" style="--i:${idx}">
-                    <div onclick="toggleMatchSubmenu(${m.id})"
-                         class="fx p-3.5 flex items-center gap-3 cursor-pointer hover:bg-white/[0.03] transition">
-
-                        <div class="w-[54px] shrink-0 text-center">
-                            ${m.live
-                                ? `<span class="text-[10px] font-extrabold text-rose-500 block leading-tight">EN<br>VIVO</span>`
-                                : `<span class="inline-block whitespace-nowrap text-xs font-bold text-cyan-200 bg-blue-950/70 border border-cyan-500/20 px-2 py-1 rounded-lg">${m.time}</span>`
-                            }
-                        </div>
-
-                        <div class="h-8 w-[1px] bg-white/10 shrink-0"></div>
-
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] text-slate-400 font-medium truncate">${m.league} ${m.flag}</p>
-                            <p class="text-sm font-bold text-white mt-0.5 leading-snug break-words">
-                                ${m.teamA} <span class="text-cyan-400/70 font-normal mx-0.5">vs</span> ${m.teamB}
-                            </p>
-                        </div>
-
-                        <div id="chevron-match-${m.id}" class="w-7 h-7 shrink-0 rounded-full bg-white/5 flex items-center justify-center text-slate-400 transition-transform duration-300">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </div>
-                    </div>
-
-                    <div id="submenu-match-${m.id}" class="submenu hidden bg-black/45 border-t border-white/5 px-3.5 py-3 space-y-2">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-400/80 mb-1.5">Señales disponibles (${m.signals.length}):</p>
-                        ${m.signals.length ? m.signals.map((sig, si) => `
-                            <a href="${sig.url}" style="--s:${si}"
-                               class="signal-item fx w-full flex items-center justify-between p-2.5 rounded-xl bg-magma-card hover:bg-blue-600/20 border border-white/5 hover:border-cyan-400/40 text-left transition group">
-                                <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                                    <span class="w-2 h-2 shrink-0 rounded-full ${m.live ? 'bg-rose-500 live-pulse' : 'bg-cyan-400'}"></span>
-                                    <p class="text-xs font-bold text-white group-hover:text-cyan-300 transition truncate">${sig.name}</p>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    ${sig.quality ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">${sig.quality}</span>` : ''}
-                                    <i class="fa-solid fa-play text-[10px] text-cyan-400 group-hover:translate-x-0.5 transition"></i>
-                                </div>
-                            </a>
-                        `).join('') : '<p class="text-xs text-slate-500 py-2">No hay señales disponibles.</p>'}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function toggleMatchSubmenu(id) {
-            const targetMenu = document.getElementById(`submenu-match-${id}`);
-            const targetChevron = document.getElementById(`chevron-match-${id}`);
-            const isHidden = targetMenu.classList.contains('hidden');
-
-            document.querySelectorAll('[id^="submenu-match-"]').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('[id^="chevron-match-"]').forEach(el => el.style.transform = 'rotate(0deg)');
-
-            if (isHidden) {
-                targetMenu.classList.remove('hidden');
-                targetChevron.style.transform = 'rotate(180deg)';
-            }
-        }
-
-        /* ========== CANALES ========== */
-        function renderAllChannels() {
-            const grid = document.getElementById('all-channels-grid');
-            grid.innerHTML = channels.map((c, i) => `
-                <div onclick="openChannel(${i})" style="--i:${i}"
-                     class="channel-box reveal rounded-3xl p-4 flex flex-col items-center justify-center text-center cursor-pointer">
-                    <div class="w-12 h-12 rounded-2xl bg-blue-500/10 border border-cyan-500/15 flex items-center justify-center mb-2.5">
-                        <i class="fa-solid ${c.icon} text-xl ${c.color}"></i>
-                    </div>
-                    <h3 class="text-xs font-display font-extrabold text-white">${c.name}</h3>
-                    <p class="text-[10.5px] text-slate-400 mt-1">${c.desc}</p>
-                </div>
-            `).join('');
-        }
-
-        function openChannel(i) {
-            const c = channels[i];
-            if (c) launchStream(c.name, c.desc, c.multi, c.url);
-        }
-
-        function filterList(type, btn) {
-            currentMatchFilter = type;
-            document.querySelectorAll('.filter-pill').forEach(b => {
-                b.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-magma-card border border-white/5 text-slate-400 transition';
-            });
-            btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-sm transition';
-            renderMatches(type === 'live' ? matches.filter(m => m.live) : matches);
-        }
-
-        function switchBottomTab(tab) {
-            const inicio = document.getElementById('tab-inicio');
-            const canales = document.getElementById('tab-canales');
-            const extra = document.getElementById('tab-extra');
-
-            extra.classList.add('hidden');
-            if (tab === 'inicio') {
-                inicio.classList.remove('hidden');
-                canales.classList.add('hidden');
-            } else {
-                inicio.classList.add('hidden');
-                canales.classList.remove('hidden');
-            }
-            document.getElementById('scroll-area').scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        /* ========== NAVEGACIÓN DEL DRAWER ========== */
-        function toggleDrawer(open) {
-            const drawer = document.getElementById('navigation-drawer');
-            const backdrop = document.getElementById('drawer-backdrop');
-            if (open) {
-                drawer.classList.remove('-translate-x-full');
-                backdrop.classList.remove('opacity-0', 'pointer-events-none');
-            } else {
-                drawer.classList.add('-translate-x-full');
-                backdrop.classList.add('opacity-0', 'pointer-events-none');
-            }
-        }
-
-        function switchSection(section) {
-            document.getElementById('header-title').textContent = section === 'TV' ? 'Pelota Libre' : section;
-
-            document.querySelectorAll('.nav-item').forEach(btn => {
-                if (btn.dataset.nav === section) {
-                    btn.classList.add('bg-blue-600/15', 'text-cyan-300', 'border', 'border-blue-500/25');
-                    btn.classList.remove('text-slate-300');
-                } else {
-                    btn.classList.remove('bg-blue-600/15', 'text-cyan-300', 'border', 'border-blue-500/25');
-                    btn.classList.add('text-slate-300');
-                }
-            });
-
-            toggleDrawer(false);
-
-            if (section === 'TV') {
-                switchBottomTab('inicio');
-            } else {
-                document.getElementById('tab-inicio').classList.add('hidden');
-                document.getElementById('tab-canales').classList.add('hidden');
-                const extra = document.getElementById('tab-extra');
-                extra.classList.remove('hidden');
-                document.getElementById('extra-title').textContent = section;
-                document.getElementById('extra-card-title').textContent = `Catálogo de ${section}`;
-            }
-        }
-
-        /* ========== BÚSQUEDA ========== */
-        function openSearchOverlay() {
-            document.getElementById('search-overlay').classList.remove('hidden');
-            document.getElementById('global-search-input').focus();
-            handleGlobalSearch();
-        }
-
-        function closeSearchOverlay() {
-            document.getElementById('search-overlay').classList.add('hidden');
-        }
-
-        function handleGlobalSearch() {
-            const q = document.getElementById('global-search-input').value.toLowerCase();
-            const res = document.getElementById('search-results');
-            const filteredMatches = matches.filter(m =>
-                m.teamA.toLowerCase().includes(q) || m.teamB.toLowerCase().includes(q) || m.league.toLowerCase().includes(q));
-            const filteredChannels = channels
-                .map((c, i) => ({ c, i }))
-                .filter(o => o.c.name.toLowerCase().includes(q));
-
-            let n = 0;
-            res.innerHTML = [
-                ...filteredMatches.map(m => `
-                    <a href="${(m.signals[0] && m.signals[0].url) || '#'}" onclick="closeSearchOverlay()" style="--i:${n++}" class="fx reveal glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer block hover:border-cyan-400/40 transition">
-                        <div>
-                            <span class="text-[10px] text-cyan-400 font-bold uppercase">${m.league}</span>
-                            <p class="text-sm font-bold text-white">${m.teamA} vs ${m.teamB}</p>
-                        </div>
-                        <i class="fa-solid fa-play text-xs text-cyan-400"></i>
-                    </a>
-                `),
-                ...filteredChannels.map(o => `
-                    <div onclick="closeSearchOverlay(); openChannel(${o.i})" style="--i:${n++}" class="fx reveal glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer hover:border-blue-400/40 transition">
-                        <div>
-                            <span class="text-[10px] text-blue-400 font-bold uppercase">Canal en Vivo</span>
-                            <p class="text-sm font-bold text-white">${o.c.name}</p>
-                        </div>
-                        <i class="fa-solid fa-tv text-xs text-slate-400"></i>
-                    </div>
-                `)
-            ].join('') || '<p class="text-center text-slate-500 text-sm py-6">Sin resultados</p>';
-        }
-
-        /* ========== MODAL AJUSTES Y UTILIDADES ========== */
-        function openModal(type) {
-            toggleDrawer(false);
-            const modal = document.getElementById('info-modal');
-            document.getElementById('modal-title').textContent = type;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('info-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        let toastTimer;
-        function showToast(text) {
-            const toast = document.getElementById('toast-msg');
-            document.getElementById('toast-text').textContent = text;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
-        }
-
-        function launchStream(title, sub, isMulti, streamUrl = '') {
-            if (streamUrl) {
-                window.location.href = streamUrl;
-            } else {
-                showToast(`Asigna una URL para: ${title}`);
-            }
-        }
-
-        /* ========== MODAL DE SALIDA ========== */
-        function abrirSalir() {
-            const m = document.getElementById('exit-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function cerrarSalir() {
-            const m = document.getElementById('exit-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function confirmarSalir() {
-            if (window.AndroidBridge && AndroidBridge.salirApp) AndroidBridge.salirApp();
-            else cerrarSalir();
-        }
-
-        window.mostrarSalir = function () {
-            const drawer = document.getElementById('navigation-drawer');
-            if (!drawer.classList.contains('-translate-x-full')) { toggleDrawer(false); return 'ok'; }
-
-            const search = document.getElementById('search-overlay');
-            if (!search.classList.contains('hidden')) { closeSearchOverlay(); return 'ok'; }
-
-            const m = document.getElementById('exit-modal');
-            if (!m.classList.contains('hidden')) { cerrarSalir(); return 'ok'; }
-
-            if (!document.getElementById('tab-canales').classList.contains('hidden')) {
-                switchBottomTab('inicio');
-                return 'ok';
-            }
-
-            abrirSalir();
-            return 'ok';
+            Object.keys(window).forEach(k => { if (!before.has(k)) found[k] = window[k]; });
+            sc.remove(); res(found);
         };
+        sc.onerror = () => rej(new Error('No se pudo cargar el script'));
+        document.head.appendChild(sc);
+    });
+}
+async function fetchText(url) {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+}
+function looksLikeEvent(o) {
+    return (hasAny(o, K.title) || (hasAny(o, K.home) && hasAny(o, K.away))) &&
+           (hasAny(o, K.time) || hasAny(o, K.league) || hasAny(o, K.chans));
+}
+function collectEvents(data) {
+    const events = [], seen = new WeakSet();
+    (function walk(v, d) {
+        if (!v || typeof v !== 'object' || d > 4 || seen.has(v)) return;
+        seen.add(v);
+        if (Array.isArray(v)) {
+            const evs = v.filter(x => x && typeof x === 'object' && !Array.isArray(x) && looksLikeEvent(x));
+            if (evs.length) { events.push(...evs); return; }
+            v.forEach(x => walk(x, d + 1));
+        } else Object.values(v).forEach(x => walk(x, d + 1));
+    })(data, 0);
+    return events;
+}
+function normalizeEvents(list) {
+    const uniq = new Set(), out = [];
+    list.forEach(ev => {
+        let teamA = pick(ev, K.home), teamB = pick(ev, K.away);
+        if (!teamA && !teamB) ({ teamA, teamB } = splitTitle(pick(ev, K.title)));
+        const time = formatTime(pick(ev, K.time));
+        const league = String(pick(ev, K.league, 'Evento deportivo'));
+        const key = [teamA, teamB, time, league].join('|');
+        if (uniq.has(key)) return;
+        uniq.add(key);
 
-        // Gestos táctiles (Swipe) para abrir/cerrar el menú lateral
-        let touchStartX = 0;
-        const appContainer = document.getElementById('app-container');
-        appContainer.addEventListener('touchstart', e => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
+        const raw = pick(ev, K.chans, []);
+        const chList = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+        const signals = chList
+            .map(ch => typeof ch === 'string' ? { url: ch } : ch || {})
+            .map((ch, i) => ({ name: `Señal ${i + 1} • ${String(pick(ch, K.cname, 'Canal'))}`, url: String(pick(ch, K.curl, '')) }))
+            .filter(s => s.url);
 
-        appContainer.addEventListener('touchend', e => {
-            const touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX < 45 && touchEndX - touchStartX > 70) {
-                toggleDrawer(true);
-            } else if (touchStartX - touchEndX > 70) {
-                toggleDrawer(false);
-            }
-        }, { passive: true });
+        const lv = pick(ev, K.live, '');
+        out.push({
+            id: out.length + 1,
+            live: lv === true || lv === 1 || lv === '1' || /vivo|live/i.test(String(lv)),
+            time, league,
+            teamA: String(teamA || 'Por definir'),
+            teamB: String(teamB || 'Por definir'),
+            signals
+        });
+    });
+    return out;
+}
+async function loadEventsFrom(url) {
+    let data;
+    try { data = parseEventsText(await fetchText(url)); }
+    catch (e) { data = await loadViaScript(url); }
+    return normalizeEvents(collectEvents(data));
+}
+async function loadRemoteMatches() {
+    const box = $('matches'), st = $('source-status');
+    box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    st.textContent = '';
+    for (const s of EVENTS_SOURCES) {
+        try {
+            const list = await loadEventsFrom(s.url);
+            if (!list.length) throw new Error('La fuente no devolvió eventos');
+            matches = list;
+            st.textContent = `Fuente: ${s.name} • ${list.length} eventos`;
+            renderMatches();
+            if ($('sq').value.trim()) handleSearch();
+            return;
+        } catch (err) { console.error(`Fuente "${s.name}" falló:`, err); }
+    }
+    matches = [];
+    box.innerHTML = `<div class="card"><b style="font-size:14px">No se pudo cargar la agenda</b><p>Comprueba tu conexión e inténtalo de nuevo.</p><button class="btn" onclick="loadRemoteMatches()">Reintentar</button></div>`;
+}
 
-        // Inicialización
-        initHeroCarousel();
-        loadRemoteMatches();
-        renderAllChannels();
-    </script>
+/* ========== AGENDA ========== */
+function renderMatches() {
+    const items = matchFilter === 'live' ? matches.filter(m => m.live) : matches;
+    $('matches').innerHTML = items.length ? items.map(m => `
+        <div class="mc">
+            <div class="mh" onclick="toggleMatch(this)">
+                <div class="mt">${m.live ? '<span class="live">EN<br>VIVO</span>' : `<span class="tm">${esc(m.time)}</span>`}</div>
+                <div class="sep"></div>
+                <div class="mi">
+                    <small>${esc(m.league)}</small>
+                    <b>${esc(m.teamA)} <span>vs</span> ${esc(m.teamB)}</b>
+                </div>
+                <div class="chev">${ic('chev', 'sm')}</div>
+            </div>
+            <div class="sub">
+                <h4>Señales disponibles (${m.signals.length}):</h4>
+                ${m.signals.length ? m.signals.map(s => `
+                    <a class="sig" href="${esc(s.url)}">
+                        <p><span class="dot ${m.live ? 'lv' : ''}"></span><span>${esc(s.name)}</span></p>
+                        ${ic('play', 'sm')}
+                    </a>`).join('') : '<p class="empty">No hay señales disponibles.</p>'}
+            </div>
+        </div>`).join('') : '<p class="empty" style="text-align:center">No hay eventos para mostrar.</p>';
+}
+function toggleMatch(head) {
+    const card = head.parentElement, was = card.classList.contains('open');
+    document.querySelectorAll('.mc.open').forEach(c => c.classList.remove('open'));
+    if (!was) card.classList.add('open');
+}
+function filterList(type, btn) {
+    matchFilter = type;
+    document.querySelectorAll('.pill').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    renderMatches();
+}
+
+/* ========== CANALES ========== */
+const channels = [
+    { name: 'MULTI-CAM',        desc: '4 Cámaras en Vivo',        emoji: '🎛️', url: '' },
+    { name: 'PRIMERA NACIONAL', desc: 'Fútbol Argentino',         emoji: '⚽', url: '' },
+    { name: 'COMUNIDAD VIP',    desc: 'Watch Party Discord',      emoji: '💬', url: '' },
+    { name: 'ZONA ANIME Z',     desc: 'Transmisión 24/7',         emoji: '⚡', url: '' },
+    { name: 'WIN SPORTS +',     desc: 'Fútbol Colombiano',        emoji: '🏆', url: 'https://streamx723.sbs/global1.php?channel=winplus' },
+    { name: 'ESPN PREMIUM',     desc: 'Deportes Internacionales', emoji: '📺', url: 'https://streamx723.sbs/global1.php?channel=espnpremium' }
+];
+function renderChannels() {
+    $('chgrid').innerHTML = channels.map((c, i) => `
+        <div class="ch" onclick="openChannel(${i})">
+            <div class="e">${c.emoji}</div>
+            <h3>${esc(c.name)}</h3>
+            <p>${esc(c.desc)}</p>
+        </div>`).join('');
+}
+function openChannel(i) {
+    const c = channels[i];
+    if (!c) return;
+    if (c.url) location.href = c.url; else showToast(`Asigna una URL para: ${c.name}`);
+}
+
+/* ========== NAVEGACIÓN ========== */
+function showTab(id) {
+    ['tab-inicio', 'tab-canales', 'tab-extra'].forEach(t => $(t).classList.toggle('hidden', t !== id));
+    $('scroll').scrollTop = 0;
+}
+function toggleDrawer(open) {
+    $('drawer').classList.toggle('on', open);
+    $('bd').classList.toggle('on', open);
+}
+function switchSection(section) {
+    $('header-title').textContent = (section === 'TV' || section === 'Canales') ? 'Pelota Libre' : section;
+    document.querySelectorAll('.ni[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === section));
+    toggleDrawer(false);
+    if (section === 'TV') showTab('tab-inicio');
+    else if (section === 'Canales') showTab('tab-canales');
+    else {
+        showTab('tab-extra');
+        $('extra-title').textContent = section;
+        $('extra-card-title').textContent = `Catálogo de ${section}`;
+    }
+}
+
+/* ========== BÚSQUEDA ========== */
+let sTimer;
+const debouncedSearch = () => { clearTimeout(sTimer); sTimer = setTimeout(handleSearch, 150); };
+function openSearch() { $('search').classList.remove('hidden'); $('sq').focus(); handleSearch(); }
+function closeSearch() { $('search').classList.add('hidden'); }
+function handleSearch() {
+    const q = $('sq').value.toLowerCase();
+    const ms = matches.filter(m => m.teamA.toLowerCase().includes(q) || m.teamB.toLowerCase().includes(q) || m.league.toLowerCase().includes(q)).slice(0, 50);
+    const cs = channels.map((c, i) => ({ c, i })).filter(o => o.c.name.toLowerCase().includes(q));
+    $('sres').innerHTML = [
+        ...ms.map(m => `
+            <a class="sr" href="${esc((m.signals[0] && m.signals[0].url) || '#')}" onclick="closeSearch()">
+                <div><small>${esc(m.league)}</small><b>${esc(m.teamA)} vs ${esc(m.teamB)}</b></div>${ic('play', 'sm')}
+            </a>`),
+        ...cs.map(o => `
+            <div class="sr" onclick="closeSearch();openChannel(${o.i})">
+                <div><small style="color:#60a5fa">Canal en Vivo</small><b>${esc(o.c.name)}</b></div>${ic('tv', 'sm')}
+            </div>`)
+    ].join('') || '<p class="empty" style="text-align:center;padding:24px 0">Sin resultados</p>';
+}
+
+/* ========== MODALES Y TOAST ========== */
+function openModal(type) { toggleDrawer(false); $('modal-title').textContent = type; $('info-modal').classList.remove('hidden'); }
+function closeModal() { $('info-modal').classList.add('hidden'); }
+let tT;
+function showToast(t) {
+    $('toast-text').textContent = t;
+    $('toast').classList.remove('hidden');
+    clearTimeout(tT);
+    tT = setTimeout(() => $('toast').classList.add('hidden'), 2500);
+}
+function abrirSalir() { $('exit-modal').classList.remove('hidden'); }
+function cerrarSalir() { $('exit-modal').classList.add('hidden'); }
+function confirmarSalir() {
+    if (window.AndroidBridge && AndroidBridge.salirApp) AndroidBridge.salirApp(); else cerrarSalir();
+}
+
+// Botón atrás nativo (Android)
+window.mostrarSalir = function () {
+    if ($('drawer').classList.contains('on')) { toggleDrawer(false); return 'ok'; }
+    if (!$('search').classList.contains('hidden')) { closeSearch(); return 'ok'; }
+    if (!$('info-modal').classList.contains('hidden')) { closeModal(); return 'ok'; }
+    if (!$('exit-modal').classList.contains('hidden')) { cerrarSalir(); return 'ok'; }
+    if (!$('tab-inicio').classList.contains('hidden') === false) { switchSection('TV'); return 'ok'; }
+    abrirSalir();
+    return 'ok';
+};
+
+// Swipe para el menú lateral
+(function () {
+    const app = $('app'); let x0 = 0;
+    app.addEventListener('touchstart', e => { x0 = e.changedTouches[0].screenX; }, { passive: true });
+    app.addEventListener('touchend', e => {
+        const x1 = e.changedTouches[0].screenX;
+        if (x0 < 45 && x1 - x0 > 70) toggleDrawer(true);
+        else if (x0 - x1 > 70) toggleDrawer(false);
+    }, { passive: true });
+})();
+
+// Inicio
+initHero();
+renderChannels();
+loadRemoteMatches();
+</script>
 </body>
 </html>
