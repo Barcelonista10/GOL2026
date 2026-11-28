@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050507">
+  <meta name="theme-color" content="#080c1f">
   <title>Vea Diferente</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
   </script>
   <style>
     body {
-      background-color: #050507;
+      background-color: #080c1f;
       color: #ffffff;
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -31,21 +31,21 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .glass-panel {
-      background: rgba(20, 22, 29, 0.75);
+      background: rgba(14, 22, 51, 0.78);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(99,102,241,.22);
     }
 
     .channel-box {
-      background: linear-gradient(145deg, #12151E 0%, #0A0C10 100%);
+      background: linear-gradient(145deg, #111a3f 0%, #0a1030 100%);
       border: 1px solid rgba(255, 255, 255, 0.06);
       transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .channel-box:hover {
       transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 12px 30px -10px rgba(56, 189, 248, 0.35);
+      border-color: rgba(217,70,239, 0.45);
+      box-shadow: 0 12px 30px -10px rgba(217,70,239, 0.35);
     }
 
     @keyframes pulseDot {
@@ -57,15 +57,15 @@
     }
 
     /* ================= ESTILO Y EFECTOS ================= */
-    :root { --sky: #38bdf8; --blue: #2563eb; }
+    :root { --sky: #d946ef; --blue: #7e22ce; }
 
     /* Fondo ambiental con luces suaves en movimiento */
     body::before {
       content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(40% 30% at 20% 15%, rgba(56,189,248,.18), transparent 70%),
-        radial-gradient(35% 28% at 85% 40%, rgba(99,102,241,.16), transparent 70%),
-        radial-gradient(40% 30% at 30% 90%, rgba(244,63,94,.10), transparent 70%);
+        radial-gradient(40% 30% at 20% 15%, rgba(217,70,239,.18), transparent 70%),
+        radial-gradient(35% 28% at 85% 40%, rgba(126,34,206,.22), transparent 70%),
+        radial-gradient(40% 30% at 30% 90%, rgba(190,24,93,.14), transparent 70%);
       animation: ambient 18s ease-in-out infinite alternate;
     }
     @keyframes ambient {
@@ -76,7 +76,7 @@
     /* Título con brillo y barra luminosa */
     header h1 {
       color: transparent !important;
-      background: linear-gradient(90deg, #fff 0%, #7dd3fc 45%, #fff 90%);
+      background: linear-gradient(90deg, #fff 0%, #f0abfc 45%, #fff 90%);
       background-size: 200% auto;
       -webkit-background-clip: text; background-clip: text;
       animation: shine 5s linear infinite;
@@ -84,8 +84,8 @@
     @keyframes shine { to { background-position: -200% center; } }
     header .w-2\.5 { animation: barGlow 2.4s ease-in-out infinite; }
     @keyframes barGlow {
-      0%, 100% { box-shadow: 0 0 0 rgba(56,189,248,0); }
-      50% { box-shadow: 0 0 14px rgba(56,189,248,.75); }
+      0%, 100% { box-shadow: 0 0 0 rgba(217,70,239,0); }
+      50% { box-shadow: 0 0 14px rgba(217,70,239,.75); }
     }
 
     /* Entrada escalonada de secciones, tarjetas y canales */
@@ -117,11 +117,37 @@
     }
     #hero-carousel-track img { animation: kenburns 10s ease-in-out infinite alternate; }
     @keyframes ring {
-      0%   { box-shadow: 0 0 0 0 rgba(56,189,248,.55); }
-      70%, 100% { box-shadow: 0 0 0 14px rgba(56,189,248,0); }
+      0%   { box-shadow: 0 0 0 0 rgba(217,70,239,.55); }
+      70%, 100% { box-shadow: 0 0 0 14px rgba(217,70,239,0); }
     }
     #hero-carousel-track a > div:last-child > span:last-child { animation: ring 2.2s ease-out infinite; }
-    .hero-dot.bg-sky-400 { box-shadow: 0 0 10px rgba(56,189,248,.8); }
+    .hero-dot.bg-fuchsia-400 { box-shadow: 0 0 10px rgba(217,70,239,.8); }
+
+    /* ===== EFECTOS EXTRA DEL CARRUSEL ===== */
+    #hero-carousel-track { transition: transform .7s cubic-bezier(.65,0,.35,1) !important; }
+    .hero-frame { animation: heroGlow 3.2s ease-in-out infinite; }
+    @keyframes heroGlow {
+      0%,100% { box-shadow: 0 10px 30px -12px rgba(126,34,206,.5); border-color: rgba(255,255,255,.10); }
+      50%     { box-shadow: 0 14px 44px -8px rgba(217,70,239,.7);  border-color: rgba(217,70,239,.45); }
+    }
+    /* Destello que cruza el carrusel */
+    .hero-frame::after {
+      content: ''; position: absolute; inset: 0; z-index: 15; pointer-events: none;
+      background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.16) 50%, transparent 62%);
+      transform: translateX(-130%); animation: heroShine 6s ease-in-out infinite;
+    }
+    @keyframes heroShine { 0%{transform:translateX(-130%)} 30%,100%{transform:translateX(130%)} }
+    /* Imagen apagada si no está activa, se ilumina al llegar */
+    .hero-slide img { filter: brightness(.55) saturate(.8); transition: filter .8s ease; }
+    .hero-slide.active img { filter: none; }
+    /* Texto que entra escalonado */
+    .hero-slide .hs-item { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
+    .hero-slide.active .hs-item { opacity: 1; transform: none; }
+    .hero-slide.active .hs-1 { transition-delay: .25s; }
+    .hero-slide.active .hs-2 { transition-delay: .4s; }
+    /* Barra de progreso */
+    #hero-progress { transform-origin: left; transform: scaleX(0); animation: heroProg 4s linear forwards; }
+    @keyframes heroProg { from{transform:scaleX(0)} to{transform:scaleX(1)} }
 
     /* Canales: brillo que cruza y rebote al tocar */
     .channel-box { position: relative; overflow: hidden; }
@@ -143,8 +169,8 @@
       background: linear-gradient(180deg, var(--sky), var(--blue));
     }
     #matches-container > div:hover, #matches-container > div:focus-within {
-      border-color: rgba(56,189,248,.35);
-      box-shadow: 0 10px 30px -14px rgba(56,189,248,.4);
+      border-color: rgba(217,70,239,.35);
+      box-shadow: 0 10px 30px -14px rgba(217,70,239,.4);
     }
     #matches-container > div:hover::before { opacity: 1; }
     @keyframes dropIn {
@@ -157,7 +183,7 @@
     #matches-container a { position: relative; overflow: hidden; }
     #matches-container a::after {
       content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(110deg, transparent 30%, rgba(56,189,248,.2) 50%, transparent 70%);
+      background: linear-gradient(110deg, transparent 30%, rgba(217,70,239,.2) 50%, transparent 70%);
       transform: translateX(-100%);
     }
     #matches-container a:hover::after, #matches-container a:active::after {
@@ -171,7 +197,7 @@
     nav.glass-panel { box-shadow: 0 12px 40px -10px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.04); }
     nav button { transition: all .25s; }
     nav button:active { transform: scale(.94); }
-    nav button.bg-white { box-shadow: 0 6px 22px -6px rgba(56,189,248,.65); }
+    nav button.from-purple-600 { box-shadow: 0 6px 22px -6px rgba(217,70,239,.65); }
 
     /* Búsqueda, aviso y modal de salida */
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -184,14 +210,14 @@
     #exit-modal.flex { animation: fadeIn .2s ease-out; }
     #exit-modal.flex > div {
       animation: popIn .35s cubic-bezier(.34, 1.56, .64, 1);
-      box-shadow: 0 30px 80px -20px rgba(56,189,248,.35);
+      box-shadow: 0 30px 80px -20px rgba(217,70,239,.35);
     }
     #exit-modal .rounded-full { animation: ring 2s ease-out infinite; }
     @keyframes spinBall { to { transform: rotate(360deg); } }
     #exit-modal .fa-futbol { animation: spinBall 6s linear infinite; }
     #exit-modal button:first-of-type {
-      background-image: linear-gradient(135deg, #7dd3fc, #38bdf8 55%, #2563eb);
-      box-shadow: 0 10px 24px -10px rgba(56,189,248,.8);
+      background-image: linear-gradient(135deg, #f0abfc, #d946ef 55%, #7e22ce);
+      box-shadow: 0 10px 24px -10px rgba(217,70,239,.8);
     }
     #exit-modal button:last-of-type { border: 1px solid rgba(255,255,255,.12); }
 
@@ -204,15 +230,15 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-32 selection:bg-sky-500 selection:text-black">
+<body class="min-h-screen pb-32 selection:bg-fuchsia-500 selection:text-black">
 
   <div class="max-w-lg mx-auto min-h-screen flex flex-col relative">
 
     <!-- Header -->
-    <header class="px-5 pt-6 pb-4 flex items-center justify-between sticky top-0 z-30 bg-[#050507]/85 backdrop-blur-lg">
+    <header class="px-5 pt-6 pb-4 flex items-center justify-between sticky top-0 z-30 bg-[#080c1f]/85 backdrop-blur-lg">
       <div>
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-6 rounded-full bg-gradient-to-b from-sky-400 to-blue-600"></span>
+          <span class="w-2.5 h-6 rounded-full bg-gradient-to-b from-fuchsia-400 to-purple-600"></span>
           <h1 class="text-xl font-extrabold tracking-tight text-white">Vea Diferente</h1>
         </div>
         <p id="today-date" class="text-xs text-zinc-400 mt-0.5 pl-4"></p>
@@ -227,7 +253,7 @@
     <main id="tab-inicio" class="px-5 space-y-7 flex-grow">
 
       <!-- Carrusel destacado -->
-      <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl h-56 group select-none">
+      <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl h-56 group select-none hero-frame">
         <div id="hero-carousel-track" class="flex h-full transition-transform duration-500 ease-out"></div>
 
         <button onclick="prevHeroSlide(event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white/80 hover:text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
@@ -238,22 +264,25 @@
         </button>
 
         <div id="hero-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-[3px] bg-white/10 z-20">
+          <div id="hero-progress" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-400"></div>
+        </div>
       </div>
 
       <!-- Canales destacados -->
       <section>
         <div class="flex items-center justify-between mb-3.5">
           <h2 class="text-base font-bold text-white">Canales Destacados</h2>
-          <button onclick="switchBottomTab('canales')" class="text-xs font-semibold text-sky-400 hover:underline">Ver todos</button>
+          <button onclick="switchBottomTab('canales')" class="text-xs font-semibold text-fuchsia-400 hover:underline">Ver todos</button>
         </div>
 
         <div class="grid grid-cols-4 gap-2.5">
           <div onclick="openChannel(0)" class="channel-box rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer aspect-square">
             <div class="grid grid-cols-2 gap-1 w-7 h-7 mb-2">
-              <span class="border border-sky-400 rounded-[3px]"></span>
-              <span class="border border-sky-400 rounded-[3px]"></span>
-              <span class="border border-sky-400 rounded-[3px]"></span>
-              <span class="border border-sky-400 rounded-[3px]"></span>
+              <span class="border border-fuchsia-400 rounded-[3px]"></span>
+              <span class="border border-fuchsia-400 rounded-[3px]"></span>
+              <span class="border border-fuchsia-400 rounded-[3px]"></span>
+              <span class="border border-fuchsia-400 rounded-[3px]"></span>
             </div>
             <span class="text-[10px] font-bold tracking-tight text-zinc-200 leading-none">MULTI-CAM</span>
           </div>
@@ -286,7 +315,7 @@
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-white">Agenda Deportiva</h2>
           <div class="flex gap-1.5">
-            <button onclick="filterList('all', this)" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black transition">Todo</button>
+            <button onclick="filterList('all', this)" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white transition">Todo</button>
             <button onclick="filterList('live', this)" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-900 text-zinc-400 transition">En Vivo</button>
           </div>
         </div>
@@ -309,7 +338,7 @@
 
     <!-- Navegación inferior -->
     <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass-panel rounded-2xl p-1.5 flex items-center justify-around z-30 shadow-2xl">
-      <button id="nav-inicio" onclick="switchBottomTab('inicio')" class="flex-1 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2 transition">
+      <button id="nav-inicio" onclick="switchBottomTab('inicio')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-house"></i> Inicio
       </button>
       <button id="nav-canales" onclick="switchBottomTab('canales')" class="flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition">
@@ -328,7 +357,7 @@
       <div class="flex items-center gap-3">
         <div class="relative flex-grow">
           <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
-          <input id="global-search-input" oninput="handleGlobalSearch()" type="text" placeholder="Buscar partido, equipo o canal..." class="w-full bg-zinc-900 border border-zinc-800 focus:border-sky-500 rounded-2xl py-3 pl-11 pr-4 text-sm text-white outline-none">
+          <input id="global-search-input" oninput="handleGlobalSearch()" type="text" placeholder="Buscar partido, equipo o canal..." class="w-full bg-zinc-900 border border-zinc-800 focus:border-fuchsia-500 rounded-2xl py-3 pl-11 pr-4 text-sm text-white outline-none">
         </div>
         <button onclick="closeSearchOverlay()" class="text-sm font-semibold text-zinc-400 hover:text-white px-2">Cerrar</button>
       </div>
@@ -338,22 +367,22 @@
 
   <!-- Modal salir -->
   <div id="exit-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-6">
-    <div class="glass-panel w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl border border-sky-400/20">
-      <div class="w-14 h-14 mx-auto rounded-full bg-sky-500/15 flex items-center justify-center mb-4">
-        <i class="fa-solid fa-futbol text-sky-400 text-2xl"></i>
+    <div class="glass-panel w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl border border-fuchsia-400/20">
+      <div class="w-14 h-14 mx-auto rounded-full bg-fuchsia-500/15 flex items-center justify-center mb-4">
+        <i class="fa-solid fa-futbol text-fuchsia-400 text-2xl"></i>
       </div>
       <h3 class="text-lg font-extrabold text-white">¿Salir de la app?</h3>
       <p class="text-xs text-zinc-400 mt-1.5">Hay partidos en vivo, no te los pierdas.</p>
       <div class="flex gap-2.5 mt-5">
-        <button onclick="cerrarSalir()" class="flex-1 py-3 rounded-2xl bg-sky-500 text-black text-sm font-bold active:scale-95 transition">Quedarme</button>
+        <button onclick="cerrarSalir()" class="flex-1 py-3 rounded-2xl bg-fuchsia-600 text-white text-sm font-bold active:scale-95 transition">Quedarme</button>
         <button onclick="confirmarSalir()" class="flex-1 py-3 rounded-2xl bg-white/10 text-zinc-200 text-sm font-bold active:scale-95 transition">Salir</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast-msg" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden glass-panel px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-xl border border-sky-400/30 flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full bg-sky-400 live-pulse"></span>
+  <div id="toast-msg" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden glass-panel px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-xl border border-fuchsia-400/30 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-fuchsia-400 live-pulse"></span>
     <span id="toast-text">Abriendo señal...</span>
   </div>
 
@@ -621,14 +650,14 @@
         <div class="glass-panel rounded-2xl p-4 text-center">
           <p class="text-sm font-bold text-white">No se pudo cargar la agenda</p>
           <p class="text-xs text-zinc-400 mt-1">Comprueba tu conexión e inténtalo de nuevo.</p>
-          <button onclick="loadRemoteMatches()" class="mt-3 px-4 py-2 rounded-xl bg-sky-500 text-black text-xs font-bold">Reintentar</button>
+          <button onclick="loadRemoteMatches()" class="mt-3 px-4 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-bold">Reintentar</button>
         </div>`;
     }
 
     /* Cada canal tiene "url". Pega aquí el enlace de cada señal.
        Si queda vacío, se muestra el aviso "Asigna una URL". */
     const channels = [
-      { name: 'MULTI-CAM',        desc: '4 Cámaras en Vivo',        icon: 'fa-table-cells-large', color: 'text-sky-400',     multi: true,  url: '' },
+      { name: 'MULTI-CAM',        desc: '4 Cámaras en Vivo',        icon: 'fa-table-cells-large', color: 'text-fuchsia-400',    multi: true,  url: '' },
       { name: 'PRIMERA NACIONAL', desc: 'Fútbol Argentino',         icon: 'fa-futbol',            color: 'text-emerald-400', multi: false, url: '' },
       { name: 'COMUNIDAD VIP',    desc: 'Watch Party Discord',      icon: 'fa-brands fa-discord', color: 'text-indigo-400',  multi: false, url: '' },
       { name: 'ZONA ANIME Z',     desc: 'Transmisión 24/7',         icon: 'fa-bolt',              color: 'text-red-500',     multi: false, url: '' },
@@ -646,15 +675,15 @@
 
       track.innerHTML = heroEvents.map((ev, i) => `
         <a href="${ev.url || '#'}" ${ev.url ? '' : `onclick="event.preventDefault(); showToast('Asigna una URL para: ${ev.title}')"`}
-           class="min-w-full h-full relative cursor-pointer flex flex-col justify-between p-5 block">
+           class="hero-slide min-w-full h-full relative cursor-pointer flex flex-col justify-between p-5 block">
           <img src="${ev.image}"
-               onerror="this.src='https://placehold.co/900x500/0f172a/38bdf8?text=Vea+Diferente+En+Vivo'"
+               onerror="this.src='https://placehold.co/900x500/080c1f/d946ef?text=Vea+Diferente+En+Vivo'"
                alt="${ev.title}"
                class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105">
 
-          <div class="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/60 to-black/30"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#080c1f] via-[#080c1f]/60 to-purple-900/40"></div>
 
-          <div class="relative z-10 flex items-center justify-between">
+          <div class="hs-item hs-1 relative z-10 flex items-center justify-between">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold tracking-wide shadow-lg">
               <span class="w-1.5 h-1.5 rounded-full bg-white live-pulse"></span> ${ev.badge}
             </span>
@@ -663,13 +692,13 @@
             </span>
           </div>
 
-          <div class="relative z-10 pb-3 flex items-end justify-between gap-3">
+          <div class="hs-item hs-2 relative z-10 pb-3 flex items-end justify-between gap-3">
             <div>
-              <p class="text-xs font-bold text-sky-400 mb-0.5">${ev.scoreOrTime}</p>
+              <p class="text-xs font-bold text-fuchsia-400 mb-0.5">${ev.scoreOrTime}</p>
               <h2 class="text-lg font-extrabold text-white leading-tight drop-shadow">${ev.title}</h2>
               <p class="text-[11px] text-zinc-300 mt-0.5">${ev.subtitle}</p>
             </div>
-            <span class="w-10 h-10 shrink-0 rounded-full bg-white text-black flex items-center justify-center shadow-lg group-hover:bg-sky-400 transition">
+            <span class="w-10 h-10 shrink-0 rounded-full bg-white text-black flex items-center justify-center shadow-lg group-hover:bg-fuchsia-400 transition">
               <i class="fa-solid fa-play text-xs ml-0.5"></i>
             </span>
           </div>
@@ -678,18 +707,54 @@
 
       dots.innerHTML = heroEvents.map((_, idx) => `
         <button onclick="goToHeroSlide(${idx}, event)"
-                class="hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/40'}">
+                class="hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-5 bg-fuchsia-400' : 'w-1.5 bg-white/40'}">
         </button>
       `).join('');
 
+      updateHeroSlide();
+      initHeroTouch();
       startHeroAutoPlay();
+    }
+
+    /* Reinicia la barra de progreso */
+    function restartHeroProgress() {
+      const bar = document.getElementById('hero-progress');
+      if (!bar) return;
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = '';
+      bar.style.animationPlayState = 'running';
+    }
+
+    /* Deslizar con el dedo: izquierda/derecha. Pausa mientras tocas. */
+    function initHeroTouch() {
+      const box = document.getElementById('hero-carousel-track').parentElement;
+      let x0 = 0, y0 = 0;
+      box.addEventListener('touchstart', e => {
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+        clearInterval(heroAutoInterval);
+        const bar = document.getElementById('hero-progress');
+        if (bar) bar.style.animationPlayState = 'paused';
+      }, { passive: true });
+      box.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - x0;
+        const dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          dx < 0 ? nextHeroSlide() : prevHeroSlide();
+        } else {
+          resetHeroAutoPlay();
+          restartHeroProgress();
+        }
+      }, { passive: true });
     }
 
     function updateHeroSlide() {
       const track = document.getElementById('hero-carousel-track');
       track.style.transform = `translateX(-${currentHeroIndex * 100}%)`;
+      document.querySelectorAll('.hero-slide').forEach((sl, idx) => sl.classList.toggle('active', idx === currentHeroIndex));
+      restartHeroProgress();
       document.querySelectorAll('.hero-dot').forEach((dot, idx) => {
-        dot.className = `hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === currentHeroIndex ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/40'}`;
+        dot.className = `hero-dot h-1.5 rounded-full transition-all duration-300 ${idx === currentHeroIndex ? 'w-5 bg-fuchsia-400' : 'w-1.5 bg-white/40'}`;
       });
     }
 
@@ -759,14 +824,14 @@
             <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Señales disponibles (${m.signals.length}):</p>
             ${m.signals.length ? m.signals.map(sig => `
               <a href="${sig.url}"
-                 class="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-900/90 hover:bg-sky-500/15 border border-white/5 hover:border-sky-400/40 text-left transition group">
+                 class="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-900/90 hover:bg-fuchsia-500/15 border border-white/5 hover:border-fuchsia-400/40 text-left transition group">
                 <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                  <span class="w-2 h-2 shrink-0 rounded-full ${m.live ? 'bg-rose-500 live-pulse' : 'bg-sky-400'}"></span>
-                  <p class="text-xs font-bold text-white group-hover:text-sky-300 transition truncate">${sig.name}</p>
+                  <span class="w-2 h-2 shrink-0 rounded-full ${m.live ? 'bg-rose-500 live-pulse' : 'bg-emerald-400'}"></span>
+                  <p class="text-xs font-bold text-white group-hover:text-fuchsia-300 transition truncate">${sig.name}</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-zinc-200">${sig.quality}</span>
-                  <i class="fa-solid fa-play text-[10px] text-sky-400"></i>
+                  <i class="fa-solid fa-play text-[10px] text-fuchsia-400"></i>
                 </div>
               </a>
             `).join('') : '<p class="text-xs text-zinc-500 py-2">No hay señales disponibles.</p>'}
@@ -814,7 +879,7 @@
       document.querySelectorAll('.filter-pill').forEach(b => {
         b.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-900 text-zinc-400 transition';
       });
-      btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black transition';
+      btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white transition';
       renderMatches(type === 'live' ? matches.filter(m => m.live) : matches);
     }
 
@@ -827,12 +892,12 @@
       if (tab === 'inicio') {
         inicio.classList.remove('hidden');
         canales.classList.add('hidden');
-        navInicio.className = 'flex-1 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2 transition';
+        navInicio.className = 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition';
         navCanales.className = 'flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition';
       } else {
         inicio.classList.add('hidden');
         canales.classList.remove('hidden');
-        navCanales.className = 'flex-1 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2 transition';
+        navCanales.className = 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition';
         navInicio.className = 'flex-1 py-2.5 rounded-xl text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition';
       }
     }
@@ -861,7 +926,7 @@
         ...filteredMatches.map(m => `
           <a href="${(m.signals[0] && m.signals[0].url) || '#'}" onclick="closeSearchOverlay()" class="glass-panel p-3.5 rounded-2xl flex justify-between items-center cursor-pointer block">
             <div>
-              <span class="text-[10px] text-sky-400 font-bold uppercase">${m.league}</span>
+              <span class="text-[10px] text-fuchsia-400 font-bold uppercase">${m.league}</span>
               <p class="text-sm font-bold text-white">${m.teamA} vs ${m.teamB}</p>
             </div>
             <i class="fa-solid fa-play text-xs text-zinc-400"></i>
