@@ -7,9 +7,9 @@
 <title>Pelota Libre - Streaming & IPTV</title>
 <style>
 :root{--bg:#0A0A0A;--sf:#121212;--cd:#1A1814;--cy:#F5C542;--cy2:#FFD97A;--or:#E8A317;--dk:#1A1204;--tx:#F5F1E8;--mt:#A8A090;--ln:rgba(255,255,255,.08);--gr:linear-gradient(135deg,#F5C542,#D99A00);--red:#FF4D5E}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{height:100%}
-body{background:#050505;color:var(--tx);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:#050505;color:var(--tx);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 .hidden{display:none!important}
@@ -44,7 +44,7 @@ main{padding:14px 16px 0;display:flex;flex-direction:column;gap:22px}
 /* Hero */
 #hero{position:relative;height:192px;border-radius:24px;overflow:hidden;border:1px solid rgba(245,197,66,.35)}
 #track{display:flex;height:100%;transition:transform .4s ease-out}
-.slide{min-width:100%;height:100%;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px;overflow:hidden;background:linear-gradient(135deg,#1A1608,#2E2410)}
+.slide{min-width:100%;height:100%;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px;overflow:hidden;background:linear-gradient(135deg,#1A1608,#2E2410);cursor:pointer}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0A0A0A,rgba(10,10,10,.5) 55%,rgba(0,0,0,.25))}
 .slide>div{position:relative;z-index:1}
@@ -78,7 +78,7 @@ main{padding:14px 16px 0;display:flex;flex-direction:column;gap:22px}
 .sub{display:none;background:rgba(0,0,0,.45);border-top:1px solid var(--ln);padding:12px 14px;flex-direction:column;gap:8px}
 .mc.open .sub{display:flex}
 .sub h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cy);opacity:.9}
-.sig{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:var(--cd);border:1px solid var(--ln)}
+.sig{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:var(--cd);border:1px solid var(--ln);cursor:pointer}
 .sig:active{background:rgba(245,197,66,.15);border-color:rgba(245,197,66,.45)}
 .sig p{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;font-weight:700}
 .sig p span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -250,6 +250,7 @@ nav{padding:16px 12px;display:flex;flex-direction:column;gap:4px}
 
   </div>
 
+  <!-- Reproductor Web (Se abre al tocar señales) -->
   <div id="web" class="hidden">
     <div class="wbar">
       <button onclick="reloadSite()">↻ Recargar</button>
@@ -334,20 +335,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
 
+/* ========== EVITAR MENÚ CONTEXTUAL Y SELECCIÓN (Soluciona el cartel de URLs) ========== */
+document.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('selectstart', event => event.preventDefault());
+
 /* ========== ZONA HORARIA ECUADOR ========== */
 const TZ_EC = 'America/Guayaquil'; // UTC-5
 
 $('today-date').textContent = new Date().toLocaleDateString('es-EC', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ_EC
-});
-
-/* ========== WEBVIEW FIX ========== */
-document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]');
-    if (!a) return;
-    const h = a.getAttribute('href');
-    if (!h || h === '#' || h.startsWith('javascript:')) return;
-    if (a.getAttribute('target') === '_blank') { e.preventDefault(); location.href = a.href; }
 });
 
 /* ========== BASE64 ========== */
@@ -379,6 +375,14 @@ function resolveUrl(u, depth = 0) {
     if (/^\/\//.test(u)) return 'https:' + u;
     if (u.startsWith('/')) return SITE_ORIGIN + u;
     return u;
+}
+
+/* ========== REPRODUCTOR INTERNO ========== */
+function openSignal(url) {
+    if (!url) return;
+    // Abre la URL en la ventana web integrada para que cargue el reproductor
+    showTab('tab-web');
+    openSite(url);
 }
 
 /* ========== CARRUSEL ========== */
@@ -417,7 +421,7 @@ function initHero() {
     $('track').innerHTML = heroEvents.map((ev, i) => {
         const hUrl = resolveUrl(ev.url);
         return `
-        <a class="slide" href="${esc(hUrl || '#')}" ${hUrl ? '' : `onclick="event.preventDefault();showToast('Asigna una URL para: ${esc(ev.title)}')"`}>
+        <div class="slide" onclick="openSignal('${esc(hUrl)}')" ${hUrl ? '' : `onclick="showToast('Asigna una URL para: ${esc(ev.title)}')"`}>
             <img src="${esc(ev.image)}" alt="${esc(ev.title)}" ${i ? 'loading="lazy"' : ''} decoding="async" onerror="this.remove()">
             <div style="display:flex;justify-content:space-between;align-items:center">
                 <span class="badge"><span class="dot"></span>${esc(ev.badge)}</span>
@@ -431,7 +435,7 @@ function initHero() {
                 </div>
                 <span class="pb">${ic('play', 'sm')}</span>
             </div>
-        </a>`;
+        </div>`;
     }).join('');
     $('dots').innerHTML = heroEvents.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
     startHero();
@@ -481,59 +485,30 @@ function splitTitle(t) {
     return { league, teamA: (p[0] || 'Por definir').trim(), teamB: (p[1] || 'Por definir').trim() };
 }
 
-/* ========== CONVERSOR DE HORARIOS (ESPAÑA -> ECUADOR) ========== */
 function formatTime(v) {
     if (v == null || v === '') return '';
-    const f = d => d.toLocaleTimeString('es-EC', {
-        hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ_EC
-    });
-    
+    const f = d => d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ_EC });
     if (typeof v === 'number') return f(new Date(v < 1e12 ? v * 1000 : v));
     const s = String(v).trim();
-
-    // 1. Fecha ISO completa con zona horaria
-    if (/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
-        const d = new Date(s);
-        if (!isNaN(d)) return f(d);
-    }
-
-    // 2. Texto que diga explícitamente UTC o GMT
+    if (/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) { const d = new Date(s); if (!isNaN(d)) return f(d); }
     const mUtc = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(?:UTC|GMT|Z)$/i);
-    if (mUtc) {
-        const d = new Date(Date.UTC(2000, 0, 1, +mUtc[1], +mUtc[2]));
-        return f(d);
-    }
-
-    // 3. Formato "HH:MM" pelado (El feed lo envía en hora de España)
+    if (mUtc) { const d = new Date(Date.UTC(2000, 0, 1, +mUtc[1], +mUtc[2])); return f(d); }
     const m = s.match(/^(\d{1,2}):(\d{2})$/);
     if (m) {
-        const hh = parseInt(m[1], 10);
-        const mm = parseInt(m[2], 10);
-        const now = new Date();
-        
-        // Creamos la fecha asumiendo que es UTC
+        const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10), now = new Date();
         let d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm));
-        
-        // Calculamos cuántas horas de diferencia tiene Madrid con UTC en esta fecha exacta (por si es verano o invierno)
         let offsetHrs = 1;
         try {
-            const fmtOffset = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', timeZoneName: 'shortOffset' });
-            const parts = fmtOffset.formatToParts(d);
-            const offsetStr = parts.find(p => p.type === 'timeZoneName').value; // Ej: "GMT+1" o "GMT+2"
-            if (offsetStr.includes('+')) offsetHrs = parseInt(offsetStr.split('+')[1], 10);
-            else if (offsetStr.includes('-')) offsetHrs = -parseInt(offsetStr.split('-')[1], 10);
+            const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', timeZoneName: 'shortOffset' });
+            const p = fmt.formatToParts(d).find(x => x.type === 'timeZoneName').value;
+            if (p.includes('+')) offsetHrs = parseInt(p.split('+')[1], 10);
+            else if (p.includes('-')) offsetHrs = -parseInt(p.split('-')[1], 10);
         } catch(e) {}
-
-        // Convertimos la hora de España a UTC
         d.setUTCHours(d.getUTCHours() - offsetHrs);
-        
-        // f() lo convierte automáticamente a hora de Ecuador
         return f(d);
     }
-
     return s;
 }
-
 function matchBracket(t, i) {
     let depth = 0, str = null;
     for (let k = i; k < t.length; k++) {
@@ -562,15 +537,11 @@ function parseEventsText(text) {
     }
     return found;
 }
-
 const GLOBAL_NAMES = ['EVENTOS_DATA', 'EVENTOS', 'eventos', 'eventosData', 'events'];
 function readGlobals() {
     const f = {};
     GLOBAL_NAMES.forEach(n => {
-        try {
-            const v = (0, eval)('typeof ' + n + '!=="undefined"?' + n + ':undefined');
-            if (v !== undefined) f[n] = v;
-        } catch (e) {}
+        try { const v = (0, eval)('typeof ' + n + '!=="undefined"?' + n + ':undefined'); if (v !== undefined) f[n] = v; } catch (e) {}
     });
     return f;
 }
@@ -684,10 +655,10 @@ function renderMatches() {
             <div class="sub">
                 <h4>Señales disponibles (${m.signals.length}):</h4>
                 ${m.signals.length ? m.signals.map(s => `
-                    <a class="sig" href="${esc(s.url)}">
+                    <div class="sig" onclick="openSignal('${esc(s.url)}')">
                         <p><span class="dot ${m.live ? 'lv' : ''}"></span><span>${esc(s.name)}</span></p>
                         ${ic('play', 'sm')}
-                    </a>`).join('') : '<p class="empty">No hay señales disponibles.</p>'}
+                    </div>`).join('') : '<p class="empty">No hay señales disponibles.</p>'}
             </div>
         </div>`).join('') : '<p class="empty" style="text-align:center">No hay eventos para mostrar.</p>';
 }
@@ -724,7 +695,7 @@ function openChannel(i) {
     const c = channels[i];
     if (!c) return;
     const url = resolveUrl(c.url);
-    if (url) location.href = url;
+    if (url) openSignal(url);
     else showToast(`Asigna una URL para: ${c.name}`);
 }
 
@@ -789,9 +760,9 @@ function handleSearch() {
     const cs = channels.map((c, i) => ({ c, i })).filter(o => o.c.name.toLowerCase().includes(q));
     $('sres').innerHTML = [
         ...ms.map(m => `
-            <a class="sr" href="${esc((m.signals[0] && m.signals[0].url) || '#')}" onclick="closeSearch()">
+            <div class="sr" onclick="closeSearch();openSignal('${esc((m.signals[0] && m.signals[0].url) || '')}')">
                 <div><small>${esc(m.league)}</small><b>${esc(m.teamA)} vs ${esc(m.teamB)}</b></div>${ic('play', 'sm')}
-            </a>`),
+            </div>`),
         ...cs.map(o => `
             <div class="sr" onclick="closeSearch();openChannel(${o.i})">
                 <div><small style="color:#FFD97A">Canal en Vivo</small><b>${esc(o.c.name)}</b></div>${ic('tv', 'sm')}
