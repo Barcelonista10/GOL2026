@@ -155,6 +155,14 @@ nav{padding:16px 12px;display:flex;flex-direction:column;gap:4px}
 .two button.p{background:var(--gr);border:0;color:var(--dk)}
 #toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:70;background:rgba(26,24,20,.98);border:1px solid rgba(245,197,66,.45);padding:8px 16px;border-radius:99px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:92%}
 #toast .dot{background:var(--cy)}
+
+/* Web embebida (Películas / Series) */
+#web{flex:1;min-height:0;display:flex;flex-direction:column;background:#000}
+.wbar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--sf);border-bottom:1px solid var(--ln);flex-shrink:0}
+.wbar button{padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(245,197,66,.25);color:var(--cy);font-size:11px;font-weight:600}
+.wbox{position:relative;flex:1;min-height:0}
+#wf{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#wload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mt);background:var(--bg);pointer-events:none}
 </style>
 </head>
 <body>
@@ -240,6 +248,17 @@ nav{padding:16px 12px;display:flex;flex-direction:column;gap:4px}
       </div>
     </main>
 
+  </div>
+
+  <div id="web" class="hidden">
+    <div class="wbar">
+      <button onclick="reloadSite()">↻ Recargar</button>
+      <button onclick="openSiteFull()">Abrir aparte</button>
+    </div>
+    <div class="wbox">
+      <iframe id="wf" title="Sitio web" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div id="wload">Cargando…</div>
+    </div>
   </div>
 
   <div id="fab">
@@ -587,8 +606,35 @@ function openChannel(i) {
 }
 
 /* ========== NAVEGACIÓN ========== */
+const SITES = {
+    'Películas': 'https://repelisplus.diy/',
+    'Series':    'https://repelisplus.diy/'
+};
+let siteUrl = '';
+function openSite(url) {
+    const f = $('wf');
+    siteUrl = url;
+    if (f.dataset.url === url) return;
+    f.dataset.url = url;
+    $('wload').classList.remove('hidden');
+    f.onload = () => $('wload').classList.add('hidden');
+    setTimeout(() => $('wload').classList.add('hidden'), 10000);
+    f.src = url;
+}
+function reloadSite() {
+    if (!siteUrl) return;
+    $('wload').classList.remove('hidden');
+    setTimeout(() => $('wload').classList.add('hidden'), 10000);
+    $('wf').src = siteUrl;
+}
+function openSiteFull() { if (siteUrl) location.href = siteUrl; }
+
 function showTab(id) {
     ['tab-inicio', 'tab-canales', 'tab-extra'].forEach(t => $(t).classList.toggle('hidden', t !== id));
+    const web = id === 'tab-web';
+    $('scroll').classList.toggle('hidden', web);
+    $('web').classList.toggle('hidden', !web);
+    $('fab').classList.toggle('hidden', web);
     $('scroll').scrollTop = 0;
 }
 function toggleDrawer(open) {
@@ -601,6 +647,7 @@ function switchSection(section) {
     toggleDrawer(false);
     if (section === 'TV') showTab('tab-inicio');
     else if (section === 'Canales') showTab('tab-canales');
+    else if (SITES[section]) { showTab('tab-web'); openSite(SITES[section]); }
     else {
         showTab('tab-extra');
         $('extra-title').textContent = section;
