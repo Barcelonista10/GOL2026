@@ -334,7 +334,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
 
-$('today-date').textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+/* ========== ZONA HORARIA ECUADOR ========== */
+const TZ_EC = 'America/Guayaquil'; // UTC-5
+
+$('today-date').textContent = new Date().toLocaleDateString('es-EC', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ_EC
+});
 
 /* ========== WEBVIEW FIX ========== */
 document.addEventListener('click', e => {
@@ -359,9 +364,7 @@ function b64decode(s) {
 function resolveUrl(u, depth = 0) {
     u = String(u == null ? '' : u).trim();
     if (!u || depth > 3 || /^(javascript|data):/i.test(u)) return '';
-    // URL directa normal (no es el envoltorio eventos.html)
     if (isHttp(u) && !/eventos\.html\?/i.test(u)) return u;
-    // Envoltorio con parámetro en base64: ?r=...
     const m = u.match(/[?&](?:r|u|url|link|src|id|v|d|data)=([^&#]+)/i);
     if (m) {
         let raw = m[1];
@@ -369,7 +372,6 @@ function resolveUrl(u, depth = 0) {
         const dec = b64decode(raw);
         if (dec) return resolveUrl(dec, depth + 1) || dec;
     }
-    // Base64 "suelto" (sin envoltorio)
     if (/^[A-Za-z0-9+/_-]{16,}={0,2}$/.test(u)) {
         const dec = b64decode(u);
         if (isHttp(dec) || /^\/\//.test(dec)) return resolveUrl(dec, depth + 1) || dec;
@@ -478,14 +480,60 @@ function splitTitle(t) {
     const p = s.split(/\s+vs\.?\s+/i);
     return { league, teamA: (p[0] || 'Por definir').trim(), teamB: (p[1] || 'Por definir').trim() };
 }
+
+/* ========== CONVERSOR DE HORARIOS (ESPAÑA -> ECUADOR) ========== */
 function formatTime(v) {
     if (v == null || v === '') return '';
-    const f = d => d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const f = d => d.toLocaleTimeString('es-EC', {
+        hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ_EC
+    });
+    
     if (typeof v === 'number') return f(new Date(v < 1e12 ? v * 1000 : v));
     const s = String(v).trim();
-    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) { const d = new Date(s); if (!isNaN(d)) return f(d); }
+
+    // 1. Fecha ISO completa con zona horaria
+    if (/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+        const d = new Date(s);
+        if (!isNaN(d)) return f(d);
+    }
+
+    // 2. Texto que diga explícitamente UTC o GMT
+    const mUtc = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(?:UTC|GMT|Z)$/i);
+    if (mUtc) {
+        const d = new Date(Date.UTC(2000, 0, 1, +mUtc[1], +mUtc[2]));
+        return f(d);
+    }
+
+    // 3. Formato "HH:MM" pelado (El feed lo envía en hora de España)
+    const m = s.match(/^(\d{1,2}):(\d{2})$/);
+    if (m) {
+        const hh = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        const now = new Date();
+        
+        // Creamos la fecha asumiendo que es UTC
+        let d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm));
+        
+        // Calculamos cuántas horas de diferencia tiene Madrid con UTC en esta fecha exacta (por si es verano o invierno)
+        let offsetHrs = 1;
+        try {
+            const fmtOffset = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', timeZoneName: 'shortOffset' });
+            const parts = fmtOffset.formatToParts(d);
+            const offsetStr = parts.find(p => p.type === 'timeZoneName').value; // Ej: "GMT+1" o "GMT+2"
+            if (offsetStr.includes('+')) offsetHrs = parseInt(offsetStr.split('+')[1], 10);
+            else if (offsetStr.includes('-')) offsetHrs = -parseInt(offsetStr.split('-')[1], 10);
+        } catch(e) {}
+
+        // Convertimos la hora de España a UTC
+        d.setUTCHours(d.getUTCHours() - offsetHrs);
+        
+        // f() lo convierte automáticamente a hora de Ecuador
+        return f(d);
+    }
+
     return s;
 }
+
 function matchBracket(t, i) {
     let depth = 0, str = null;
     for (let k = i; k < t.length; k++) {
@@ -515,7 +563,6 @@ function parseEventsText(text) {
     return found;
 }
 
-/* Fallback: leer variables globales declaradas como const/let o window.X */
 const GLOBAL_NAMES = ['EVENTOS_DATA', 'EVENTOS', 'eventos', 'eventosData', 'events'];
 function readGlobals() {
     const f = {};
@@ -610,7 +657,7 @@ async function loadRemoteMatches() {
             const list = await loadEventsFrom(s.url);
             if (!list.length) throw new Error('La fuente no devolvió eventos');
             matches = list;
-            st.textContent = `Fuente: ${s.name} • ${list.length} eventos`;
+            st.textContent = `Fuente: ${s.name} • ${list.length} eventos • Hora Ecuador`;
             renderMatches();
             if ($('sq').value.trim()) handleSearch();
             return;
