@@ -345,6 +345,40 @@ document.addEventListener('click', e => {
     if (a.getAttribute('target') === '_blank') { e.preventDefault(); location.href = a.href; }
 });
 
+/* ========== BASE64 ========== */
+const SITE_ORIGIN = 'https://todo-pelota.st';
+const isHttp = s => /^https?:\/\//i.test(s);
+function b64decode(s) {
+    try {
+        s = String(s).trim().replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '');
+        s += '='.repeat((4 - s.length % 4) % 4);
+        const bin = atob(s);
+        return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    } catch (e) { return ''; }
+}
+function resolveUrl(u, depth = 0) {
+    u = String(u == null ? '' : u).trim();
+    if (!u || depth > 3 || /^(javascript|data):/i.test(u)) return '';
+    // URL directa normal (no es el envoltorio eventos.html)
+    if (isHttp(u) && !/eventos\.html\?/i.test(u)) return u;
+    // Envoltorio con parámetro en base64: ?r=...
+    const m = u.match(/[?&](?:r|u|url|link|src|id|v|d|data)=([^&#]+)/i);
+    if (m) {
+        let raw = m[1];
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+        const dec = b64decode(raw);
+        if (dec) return resolveUrl(dec, depth + 1) || dec;
+    }
+    // Base64 "suelto" (sin envoltorio)
+    if (/^[A-Za-z0-9+/_-]{16,}={0,2}$/.test(u)) {
+        const dec = b64decode(u);
+        if (isHttp(dec) || /^\/\//.test(dec)) return resolveUrl(dec, depth + 1) || dec;
+    }
+    if (/^\/\//.test(u)) return 'https:' + u;
+    if (u.startsWith('/')) return SITE_ORIGIN + u;
+    return u;
+}
+
 /* ========== CARRUSEL ========== */
 const heroEvents = [
     {
@@ -378,8 +412,10 @@ const heroEvents = [
 let heroIdx = 0, heroTimer;
 
 function initHero() {
-    $('track').innerHTML = heroEvents.map((ev, i) => `
-        <a class="slide" href="${esc(ev.url || '#')}" ${ev.url ? '' : `onclick="event.preventDefault();showToast('Asigna una URL para: ${esc(ev.title)}')"`}>
+    $('track').innerHTML = heroEvents.map((ev, i) => {
+        const hUrl = resolveUrl(ev.url);
+        return `
+        <a class="slide" href="${esc(hUrl || '#')}" ${hUrl ? '' : `onclick="event.preventDefault();showToast('Asigna una URL para: ${esc(ev.title)}')"`}>
             <img src="${esc(ev.image)}" alt="${esc(ev.title)}" ${i ? 'loading="lazy"' : ''} decoding="async" onerror="this.remove()">
             <div style="display:flex;justify-content:space-between;align-items:center">
                 <span class="badge"><span class="dot"></span>${esc(ev.badge)}</span>
@@ -393,7 +429,8 @@ function initHero() {
                 </div>
                 <span class="pb">${ic('play', 'sm')}</span>
             </div>
-        </a>`).join('');
+        </a>`;
+    }).join('');
     $('dots').innerHTML = heroEvents.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
     startHero();
 }
@@ -435,8 +472,11 @@ const hasAny = (o, ks) => ks.some(k => o[k] != null && o[k] !== '');
 const pick = (o, ks, d = '') => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return d; };
 
 function splitTitle(t) {
-    const p = String(t || '').split(/\s+vs\.?\s+/i);
-    return { teamA: (p[0] || 'Por definir').trim(), teamB: (p[1] || 'Por definir').trim() };
+    let league = '', s = String(t || '');
+    const c = s.indexOf(':');
+    if (c > 0 && /\svs\.?\s/i.test(s.slice(c))) { league = s.slice(0, c).trim(); s = s.slice(c + 1); }
+    const p = s.split(/\s+vs\.?\s+/i);
+    return { league, teamA: (p[0] || 'Por definir').trim(), teamB: (p[1] || 'Por definir').trim() };
 }
 function formatTime(v) {
     if (v == null || v === '') return '';
@@ -474,12 +514,25 @@ function parseEventsText(text) {
     }
     return found;
 }
+
+/* Fallback: leer variables globales declaradas como const/let o window.X */
+const GLOBAL_NAMES = ['EVENTOS_DATA', 'EVENTOS', 'eventos', 'eventosData', 'events'];
+function readGlobals() {
+    const f = {};
+    GLOBAL_NAMES.forEach(n => {
+        try {
+            const v = (0, eval)('typeof ' + n + '!=="undefined"?' + n + ':undefined');
+            if (v !== undefined) f[n] = v;
+        } catch (e) {}
+    });
+    return f;
+}
 function loadViaScript(url) {
     return new Promise((res, rej) => {
         const before = new Set(Object.keys(window)), sc = document.createElement('script');
         sc.src = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
         sc.onload = () => {
-            const found = {};
+            const found = readGlobals();
             Object.keys(window).forEach(k => { if (!before.has(k)) found[k] = window[k]; });
             sc.remove(); res(found);
         };
@@ -512,10 +565,10 @@ function collectEvents(data) {
 function normalizeEvents(list) {
     const uniq = new Set(), out = [];
     list.forEach(ev => {
-        let teamA = pick(ev, K.home), teamB = pick(ev, K.away);
-        if (!teamA && !teamB) ({ teamA, teamB } = splitTitle(pick(ev, K.title)));
+        let teamA = pick(ev, K.home), teamB = pick(ev, K.away), tLeague = '';
+        if (!teamA && !teamB) ({ teamA, teamB, league: tLeague } = splitTitle(pick(ev, K.title)));
         const time = formatTime(pick(ev, K.time));
-        const league = String(pick(ev, K.league, 'Evento deportivo'));
+        const league = String(pick(ev, K.league, '') || tLeague || 'Evento deportivo');
         const key = [teamA, teamB, time, league].join('|');
         if (uniq.has(key)) return;
         uniq.add(key);
@@ -524,7 +577,10 @@ function normalizeEvents(list) {
         const chList = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
         const signals = chList
             .map(ch => typeof ch === 'string' ? { url: ch } : ch || {})
-            .map((ch, i) => ({ name: `Señal ${i + 1} • ${String(pick(ch, K.cname, 'Canal'))}`, url: String(pick(ch, K.curl, '')) }))
+            .map((ch, i) => ({
+                name: `Señal ${i + 1} • ${String(pick(ch, K.cname, 'Canal'))}`,
+                url: resolveUrl(pick(ch, K.curl, ''))
+            }))
             .filter(s => s.url);
 
         const lv = pick(ev, K.live, '');
@@ -620,7 +676,9 @@ function renderChannels() {
 function openChannel(i) {
     const c = channels[i];
     if (!c) return;
-    if (c.url) location.href = c.url; else showToast(`Asigna una URL para: ${c.name}`);
+    const url = resolveUrl(c.url);
+    if (url) location.href = url;
+    else showToast(`Asigna una URL para: ${c.name}`);
 }
 
 /* ========== NAVEGACIÓN ========== */
